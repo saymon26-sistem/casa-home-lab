@@ -46,18 +46,37 @@
 </div></section>
 
 <section id="vista-3d"><div class="wrap">
-<h2>Vista 3D</h2>
-<p class="lead">Arrastra para girar la casa y usa la rueda o los botones para acercar. Con el corte a 1.2 m los muros quedan bajos y se ve la distribución por dentro.</p>
+<h2>Vista 3D y recorrido</h2>
+<p class="lead">Arrastra para girar la casa y usa la rueda o los botones para acercar. Con el corte a 1.2 m los muros quedan bajos y se ve la distribución por dentro. Con «Entrar a la casa» recorres los tres pisos en primera persona.</p>
 <div class="v3d">
-<canvas id="c3d" aria-label="Modelo 3D de la casa"></canvas>
+<div class="stage" id="stage">
+<canvas id="c3d" aria-label="Modelo 3D de la casa" tabindex="0"></canvas>
+<div class="hud-label" id="hudLabel" hidden></div>
+<div class="hud-cross" id="hudCross" hidden></div>
+<div class="hud-help" id="hudHelp" hidden></div>
+<div class="hud-panel panel" id="hudPanel" hidden role="dialog" aria-label="Acabados del espacio"><div id="hudPanelBody"></div><button id="hudPanelClose">Seguir recorrido</button></div>
+<div class="joy" id="joy" hidden aria-hidden="true"><i id="joyKnob"></i></div>
+<p class="hud-msg" id="hudMsg" hidden></p>
+</div>
 <div class="panel ctl">
-<h3>Mostrar</h3>
+<div id="ctlOrbit">
+<button id="walkIn" class="primary">Entrar a la casa</button>
+<h3 style="margin-top:16px">Mostrar</h3>
 <label><input type="checkbox" id="v1" checked> Piso 1</label>
 <label><input type="checkbox" id="v2" checked> Piso 2</label>
 <label><input type="checkbox" id="v3" checked> Piso 3</label>
 <label><input type="checkbox" id="vcut"> Corte a 1.2 m</label>
 <label><input type="checkbox" id="vroof"> Cubierta</label>
 <div style="display:flex;gap:8px;margin-top:10px"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="vreset">Vista inicial</button></div>
+<p class="note">Toca un piso para ver sus acabados.</p>
+</div>
+<div id="ctlWalk" hidden>
+<h3>Recorrido</h3>
+<p class="note" style="margin:4px 0 10px">WASD o flechas para caminar, Shift para ir más rápido, mouse para mirar. Clic para ver los acabados del espacio. Esc suelta el mouse.</p>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><button data-piso="1">Piso 1</button><button data-piso="2">Piso 2</button><button data-piso="3">Piso 3</button></div>
+<button id="walkOut" style="width:100%;margin-top:8px">Salir del recorrido</button>
+</div>
+<label class="field" style="margin-top:14px"><span>Calidad</span><select id="q3d" aria-label="Calidad del 3D"><option value="baja">Baja</option><option value="media" selected>Media</option><option value="alta">Alta</option></select></label>
 </div>
 </div>
 </div></section>

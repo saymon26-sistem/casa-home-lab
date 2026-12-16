@@ -1,0 +1,37 @@
+/*
+ * Muebles en 3D: altura (h), altura desde el piso (z0, para muebles flotantes), color
+ * y si bloquea el paso en el recorrido (solido). La huella sale de los `fu` de cada espacio.
+ */
+export const MUEBLES = {
+  carro:      { n: 'Carro',              h: 1.45, c: '#34506b', solido: true },
+  sofa:       { n: 'Sofá',               h: 0.80, c: '#6d7075' },
+  sillon:     { n: 'Sillón exterior',    h: 0.75, c: '#8d8579' },
+  mesaCentro: { n: 'Mesa de centro',     h: 0.40, c: '#9a6a3c' },
+  muebleTv:   { n: 'Mueble de TV',       h: 0.45, z0: 0.35, c: '#2b2b2b' },
+  meson:      { n: 'Mesón de cocina',    h: 0.90, c: '#d9d4cc', solido: true },
+  isla:       { n: 'Isla con barra',     h: 0.95, c: '#3a3a3a', solido: true },
+  mesa:       { n: 'Mesa',               h: 0.75, c: '#9a6a3c', solido: true },
+  mesaExt:    { n: 'Mesa exterior',      h: 0.72, c: '#8b8378' },
+  silla:      { n: 'Silla exterior',     h: 0.80, c: '#7d7468' },
+  rack:       { n: 'Gabinete 12U',       h: 1.00, c: '#1f1f1f', solido: true },
+  sanitario:  { n: 'Sanitario',          h: 0.42, c: '#f4f4f2' },
+  lavamanos:  { n: 'Lavamanos',          h: 0.85, c: '#f4f4f2' },
+  ducha:      { n: 'Ducha',              h: 0.06, c: '#c9dcdb' },
+  lavadora:   { n: 'Lavadora',           h: 0.85, c: '#e9e9e9' },
+  lavadero:   { n: 'Lavadero',           h: 0.90, c: '#bfbab2' },
+  asador:     { n: 'Asador en ladrillo', h: 1.00, c: '#a8452b', solido: true },
+  escritorio: { n: 'Escritorio',         h: 0.75, c: '#c9a27a' },
+  repisa:     { n: 'Repisas flotantes',  h: 0.90, z0: 1.00, c: '#c9a27a' },
+  cama:       { n: 'Cama',               h: 0.50, c: '#e8e2d6', solido: true },
+  closet:     { n: 'Clóset',             h: 2.30, c: '#e3ddd2', solido: true },
+  vestier:    { n: 'Vestier negro mate', h: 2.30, c: '#262626', solido: true },
+  rackGym:    { n: 'Rack de sentadillas',h: 2.20, c: '#333333', solido: true },
+  banco:      { n: 'Banco',              h: 0.45, c: '#222222' },
+  caminadora: { n: 'Caminadora',         h: 1.20, c: '#2f2f2f', solido: true },
+  bicicleta:  { n: 'Bicicleta',          h: 1.10, c: '#2f2f2f' },
+  mancuernas: { n: 'Mancuernas',         h: 0.90, c: '#555555' },
+  billar:     { n: 'Mesa de billar',     h: 0.80, c: '#1f6b3a', solido: true },
+  minibar:    { n: 'Minibar',            h: 0.90, c: '#cccccc' },
+  banca:      { n: 'Banca de madera',    h: 0.45, c: '#9a6a3c' },
+  lockers:    { n: 'Lockers',            h: 1.80, c: '#6f7b86', solido: true },
+};

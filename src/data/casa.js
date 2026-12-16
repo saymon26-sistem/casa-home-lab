@@ -37,7 +37,7 @@ export const F = [
 {id:'banoP',n:'Baño principal',sn:'Baño ppal.',t:'bano',x:0,y:5,w:3.5,h:2,p:'cer',m:'Porcelanato tipo concreto, ducha en cerámica metro',mob:'Sanitario, lavamanos doble, ducha',fu:[[0.2,5.1,0.45,0.6,'sanitario'],[0.9,5.1,1.2,0.5,'lavamanos'],[2.4,5.1,1,1.8,'ducha']]},
 {id:'hall2',n:'Hall',sn:'Hall',t:'circ',x:3.5,y:5,w:1.5,h:2,g:'c2',p:'por',m:'Pintura blanca',mob:'Distribuye a las habitaciones'},
 {id:'bano2',n:'Baño 2',sn:'Baño 2',t:'bano',x:5,y:5,w:3,h:2.5,p:'cer',m:'Cerámica a 1.8 m',mob:'Sanitario, lavamanos, ducha',fu:[[7,5.1,0.95,1,'ducha'],[5.2,6.8,0.45,0.6,'sanitario'],[6,6.95,0.5,0.45,'lavamanos']]},
-{id:'habP',n:'Habitación principal',sn:'Hab. ppal.',t:'privado',x:0,y:7,w:5,h:5,p:'lam',m:'Cabecero en madera listonada hasta el techo',mob:'Cama king, vestier abierto en negro mate, salida a la terraza',fu:[[1.6,9.9,1.9,2,'cama'],[0.1,7.1,0.6,2.6,'closet']]},
+{id:'habP',n:'Habitación principal',sn:'Hab. ppal.',t:'privado',x:0,y:7,w:5,h:5,p:'lam',m:'Cabecero en madera listonada hasta el techo',mob:'Cama king, vestier abierto en negro mate, salida a la terraza',fu:[[1.6,9.9,1.9,2,'cama'],[0.1,7.1,0.6,2.6,'vestier']]},
 {id:'terraza',n:'Terraza',sn:'Terraza',t:'ext',x:5,y:7.5,w:3,h:4.5,p:'dek',m:'Baranda en vidrio templado',mob:'Dos sillas exteriores, mesa, materas grandes',fu:[[5.9,9,0.7,0.7,'silla'],[7,9,0.7,0.7,'silla'],[6.4,10.1,0.8,0.8,'mesaExt']]}]},
 {n:3,rooms:[
 {id:'gym',n:'Gimnasio',sn:'Gimnasio',t:'social',x:0,y:0,w:3.5,h:7,p:'cau',m:'Muro completo en espejo, ventanal al frente',mob:'Rack de sentadillas, banco, caminadora, bicicleta, mancuernas',fu:[[0.3,0.4,1.2,1.4,'rackGym'],[1.9,0.8,0.45,1.2,'banco'],[0.3,3.2,0.8,1.9,'caminadora'],[1.7,3.4,0.6,1.3,'bicicleta'],[2.95,1.4,0.4,1.8,'mancuernas']]},
@@ -75,3 +75,20 @@ export const OP = [
   {f:1,x:3.5,y:0.1,o:'v'},{f:1,x:1.5,y:9.5,o:'v'},{f:1,x:1.5,y:10.5,o:'v'},{f:1,x:2.2,y:9,o:'h'},
   {f:2,x:3.5,y:0.1,o:'v'},{f:2,x:5,y:0.1,o:'v'},{f:2,x:3.5,y:5.6,o:'v'},{f:2,x:5,y:5.6,o:'v'},{f:2,x:3.85,y:7,o:'h'},
   {f:3,x:3.5,y:5.6,o:'v'},{f:3,x:5,y:5.6,o:'v'},{f:3,x:3.5,y:7.5,o:'v'}]}];
+
+/*
+ * Escalera de tramos rectos apilados dentro de la caja de escalera (x 3.5–5, y 0–5):
+ * - Los dos tramos van por el carril izquierdo (x 3.5–4.25) y suben hacia el fondo (+y),
+ *   el del piso 2 → 3 justo encima del 1 → 2 (queda 2.6 m de altura libre entre ellos).
+ * - El carril derecho (x 4.25–5) es el pasillo de cada piso entre el descanso del frente (y 0–1)
+ *   y el hall del fondo, separado del tramo por una baranda.
+ * Cada tramo tiene 15 peldaños de 0.267 m de huella y 0.187 m de contrahuella.
+ * Las losas de los pisos 2 y 3 llevan el vacío del tramo que llega a ellas.
+ */
+export const ESCALERA = {
+  x0: 3.5, xm: 4.25, x1: 5, y0: 1, y1: 5, peldanos: 15, espesor: 0.25,
+  tramos: [
+    { desde: 1, carril: 'izq', sube: '+y' },
+    { desde: 2, carril: 'izq', sube: '+y' },
+  ],
+};

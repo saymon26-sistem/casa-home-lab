@@ -25,10 +25,13 @@ Después todo funciona sin conexión:
 
 ```
 index.html            Estructura de la página (secciones)
-src/data/casa.js      Geometría: pisos, espacios, muebles y aberturas. ÚNICA fuente de verdad
+src/data/casa.js      Geometría: pisos, espacios, muebles, aberturas y escalera. ÚNICA fuente de verdad
 src/data/precios.js   Capítulos, ítems, precios unitarios, indirectos y supuestos
-src/calc/             Funciones puras: muros, cantidades, presupuesto y crédito
-src/ui/               Plantas, fachada, 3D, cantidades, presupuesto y financiación
+src/data/muebles.js   Altura, color y si bloquea el paso, por tipo de mueble
+src/calc/             Funciones puras: muros, cantidades, presupuesto, crédito,
+                      geometría 3D (cajas) y movimiento del recorrido
+src/three/            Materiales generados por código y mallas de Three.js
+src/ui/               Plantas, fachada, 3D/recorrido, cantidades, presupuesto y financiación
 tests/                Pruebas con las cifras de referencia
 referencia/           index.html original (la paridad se prueba contra él)
 ```
@@ -37,10 +40,17 @@ referencia/           index.html original (la paridad se prueba contra él)
 
 - **Plantas**: plano de cada piso con muebles; al tocar un espacio se ve su área, acabados y mobiliario.
 - **Fachada**: alzado frontal con niveles y materiales.
-- **Vista 3D**: modelo para girar y hacer zoom; se pueden ocultar pisos, cortar a 1.2 m y mostrar la cubierta.
+- **Vista 3D** (Three.js): muros con grosor real (0.20 m exteriores, 0.10 m interiores), losas de 0.25 m y huecos de puertas y ventanas. Girar, zoom, ocultar pisos, corte a 1.2 m y cubierta. Clic en un piso muestra sus acabados.
+- **Recorrido**: «Entrar a la casa» pone la cámara a 1.65 m en la puerta principal. WASD o flechas para caminar (Shift corre), mouse para mirar (clic bloquea el mouse, Esc lo suelta), clic para ver los acabados del espacio. En celular, joystick en pantalla y arrastre para mirar. Choca con muros y muebles grandes; la escalera sube y baja de piso de forma continua, y los botones «Piso 1, 2, 3» llevan al hall de cada piso. Calidad baja, media o alta (sombras y luces).
 - **Cantidades**: concreto, acero, muros, morteros, pinturas y pisos, cada uno con la fórmula de donde sale.
 - **Presupuesto**: precios editables (se guardan en el navegador), mano de obra por capítulo y AIU.
 - **Financiación**: cuota fija mensual con tasa efectiva anual, cuota inicial y plazo editables.
+
+## Supuestos del modelo 3D
+
+- La escalera tiene dos tramos rectos de 0.75 m de ancho apilados en el carril izquierdo de la caja de escalera (15 peldaños de 0.267 × 0.187 m). El carril derecho es el pasillo entre el descanso del frente y el hall. Las plantas todavía la dibujan a todo el ancho.
+- Las puertas interiores, corredizas y ventanas que no están en la fachada tienen una ubicación propuesta (`at` en `src/data/casa.js`). Revísalas en las plantas de la fase 3.
+- Los muebles son cajas con la altura de `src/data/muebles.js`.
 
 ## Supuestos del presupuesto
 
