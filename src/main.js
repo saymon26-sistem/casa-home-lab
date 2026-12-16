@@ -1,0 +1,25 @@
+/* Punto de entrada: arma el modelo desde la geometría y monta cada sección. */
+import '@fontsource/schibsted-grotesk/latin-400.css';
+import '@fontsource/schibsted-grotesk/latin-500.css';
+import '@fontsource/schibsted-grotesk/latin-700.css';
+import './styles.css';
+import { crearModelo } from './calc/modelo.js';
+import { initTablasApiladas } from './ui/tablas.js';
+import { initPlantas } from './ui/plantas.js';
+import { initFachada } from './ui/fachada.js';
+import { initVista3DCanvas } from './ui/vista3d-canvas.js';
+import { initCantidades } from './ui/cantidades.js';
+import { initPresupuesto } from './ui/presupuesto.js';
+import { initSupuestos } from './ui/supuestos.js';
+
+const M = crearModelo();
+// Acceso para depurar desde la consola, igual que en la versión original.
+window.__casa = M;
+
+initTablasApiladas();
+initPlantas(M);
+initFachada(M);
+initVista3DCanvas(M);
+initCantidades(M);
+initPresupuesto(M);
+initSupuestos();

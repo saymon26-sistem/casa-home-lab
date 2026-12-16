@@ -1,0 +1,24 @@
+{
+  "name": "casa-home-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Casa Home Lab: plantas, 3D, cantidades de obra, presupuesto y financiación de una casa de tres pisos.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verificar": "vite build && node scripts/verificar-offline.js && vitest run"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "three": "^0.187.0"
+  }
+}
