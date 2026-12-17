@@ -120,6 +120,21 @@ const RECETAS = {
   banca(W, D, H, c) { return [caja(0, W, 0, D, H - 0.05, H, c), ...patas(W, D, H - 0.05, METAL, 0.05, 0.08)]; },
   banco(W, D, H, c) { return RECETAS.banca(W, D, H, c); },
   minibar(W, D, H, c) { return [caja(0, W, 0, D, 0, H, c), caja(W - 0.08, W - 0.05, D, D + 0.03, H * 0.4, H * 0.8, CROMO)]; },
+  matera(W, D, H, c) {
+    const cu = W / 2, cv = D / 2, r = Math.min(W, D) / 2;
+    return [caja(cu - r * 0.8, cu + r * 0.8, cv - r * 0.8, cv + r * 0.8, 0, 0.42, '#a65f3f', 'cilindro'),           // matera de barro
+      caja(cu - r * 0.9, cu + r * 0.9, cv - r * 0.9, cv + r * 0.9, 0.42, 0.48, '#94533a', 'cilindro'),               // borde
+      { ...caja(cu - r, cu + r, cv - r, cv + r, 0.4, 0.95, c, 'icosaedro'), planta: true },                          // follaje
+      { ...caja(cu - r * 0.6, cu + r * 0.6, cv - r * 0.6, cv + r * 0.6, 0.75, H, '#5e8c45', 'cono'), planta: true }];
+  },
+  jardinera(W, D, H, c) {
+    const p = [caja(0, W, 0, D, 0, 0.42, '#6b5a4a')], n = Math.max(1, Math.round(W / 0.42)), a = W / n;
+    for (let i = 0; i < n; i++) {
+      const alto = i % 2 ? H - 0.15 : H;
+      p.push({ ...caja(i * a, (i + 1) * a, 0, D, 0.3, alto, i % 2 ? '#5e8c45' : c, 'icosaedro'), planta: true });
+    }
+    return p;
+  },
   muebleTv(W, D, H, c) { return [caja(0, W, 0, D, 0, H, c), caja(0.3, W - 0.3, 0, 0.04, H + 0.15, H + 0.85, NEGRO)]; },
 };
 

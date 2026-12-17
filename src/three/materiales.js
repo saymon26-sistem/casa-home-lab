@@ -120,10 +120,11 @@ export function crearMateriales(renderer) {
   return {
     get(clave) {
       if (M[clave]) return M[clave];
-      if (clave.startsWith('mueble:')) {
-        const c = clave.slice(7);
-        if (!muebles.has(c)) muebles.set(c, std({ color: c, roughness: 0.7 }));
-        return muebles.get(c);
+      // 'mueble:#hex' y 'color:#hex': color liso; 'planta:#hex': facetado (low-poly).
+      const m = clave.match(/^(mueble|color|planta):(#[0-9a-f]{3,6})$/i);
+      if (m) {
+        if (!muebles.has(clave)) muebles.set(clave, std({ color: m[2], roughness: m[1] === 'mueble' ? 0.7 : 0.9, flatShading: m[1] === 'planta' }));
+        return muebles.get(clave);
       }
       return M.pintura;
     },

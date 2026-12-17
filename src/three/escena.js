@@ -11,6 +11,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const PRIMITIVAS = {
   cilindro: new THREE.CylinderGeometry(0.5, 0.5, 1, 18),
   esfera: new THREE.SphereGeometry(0.5, 16, 10),
+  cono: new THREE.CylinderGeometry(0, 0.5, 1, 7),
+  icosaedro: new THREE.IcosahedronGeometry(0.5, 0), // follaje low-poly
 };
 
 // Caras de una caja en coordenadas de planta: normal, eje fijo y ejes UV (en metros).
@@ -78,7 +80,9 @@ export function mallasCasa(cajas, materiales) {
     if (!grupos[g]) { grupos[g] = new THREE.Group(); grupos[g].name = g; raiz.add(grupos[g]); }
     let geo = l.geometria();
     if (redondas.has(k)) {
-      const partes = l.idx.length ? [geo, ...redondas.get(k)] : redondas.get(k);
+      let partes = l.idx.length ? [geo, ...redondas.get(k)] : redondas.get(k);
+      // Para fundirlas, todas deben ser indexadas o ninguna (el icosaedro no lo es).
+      if (partes.some(g => !g.index)) partes = partes.map(g => (g.index ? g.toNonIndexed() : g));
       geo = mergeGeometries(partes, false);
     }
     const malla = new THREE.Mesh(geo, materiales.get(m));

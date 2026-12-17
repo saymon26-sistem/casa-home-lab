@@ -42,14 +42,14 @@ export const F = [
 {id:'hall2',n:'Hall',sn:'Hall',t:'circ',x:3,y:5,w:2,h:2,g:'c2',p:'por',m:'Pintura blanca',mob:'Distribuye a las habitaciones'},
 {id:'bano2',n:'Baño 2',sn:'Baño 2',t:'bano',x:5,y:5,w:3,h:2.5,p:'cer',m:'Cerámica a 1.8 m',mob:'Sanitario, lavamanos, ducha',fu:[[7,5.1,0.95,1,'ducha'],[5.2,6.8,0.45,0.6,'sanitario'],[6,6.95,0.5,0.45,'lavamanos']]},
 {id:'habP',n:'Habitación principal',sn:'Hab. ppal.',t:'privado',x:0,y:7,w:5,h:5,p:'lam',m:'Cabecero en madera listonada hasta el techo',mob:'Cama king, vestier abierto en negro mate, salida a la terraza y acceso al baño principal',fu:[[1.6,9.9,1.9,2,'cama'],[0.1,7.1,0.6,2.6,'vestier']]},
-{id:'terraza',n:'Terraza',sn:'Terraza',t:'ext',x:5,y:7.5,w:3,h:4.5,p:'dek',m:'Baranda en vidrio templado',mob:'Dos sillas exteriores, mesa, materas grandes',fu:[[5.9,9,0.7,0.7,'silla'],[7,9,0.7,0.7,'silla'],[6.4,10.1,0.8,0.8,'mesaExt']]}]},
+{id:'terraza',n:'Terraza',sn:'Terraza',t:'ext',x:5,y:7.5,w:3,h:4.5,p:'dek',m:'Baranda en vidrio templado',mob:'Dos sillas exteriores, mesa, materas grandes',fu:[[7.45,7.65,0.45,0.45,'matera'],[7.45,11.4,0.45,0.45,'matera'],[5.15,11.4,0.45,0.45,'matera'],[5.8,11.5,1.5,0.4,'jardinera'],[5.9,9,0.7,0.7,'silla'],[7,9,0.7,0.7,'silla'],[6.4,10.1,0.8,0.8,'mesaExt']]}]},
 {n:3,rooms:[
 {id:'gym',n:'Gimnasio',sn:'Gimnasio',t:'social',x:0,y:0,w:3,h:7,p:'cau',m:'Muro completo en espejo, ventanal al frente',mob:'Rack de sentadillas, banco, caminadora, bicicleta, mancuernas',fu:[[0.3,0.4,1.2,1.4,'rackGym'],[1.9,0.8,0.45,1.2,'banco'],[0.3,3.2,0.8,1.9,'caminadora'],[1.7,3.4,0.6,1.3,'bicicleta'],[2.5,1.4,0.4,1.8,'mancuernas']]},
 {id:'esc3',n:'Escalera',sn:'Esc.',t:'circ',x:3,y:0,w:2,h:5,g:'c3',p:'por',m:'Ventana vertical',mob:'Llegada de la escalera',st:2},
 {id:'juegos',n:'Sala de juegos',sn:'Juegos',t:'social',x:5,y:0,w:3,h:7.5,p:'lam',m:'Muro gris grafito con LED RGB',mob:'Mesa de billar, sofá, TV de 65", minibar',fu:[[5.85,0.5,1.3,2.5,'billar'],[5.4,4.7,2.2,0.9,'sofa'],[5.6,7.1,1.6,0.25,'muebleTv'],[7.35,3.4,0.6,0.6,'minibar']]},
 {id:'hall3',n:'Hall',sn:'Hall',t:'circ',x:3,y:5,w:2,h:4,g:'c3',p:'por',m:'Pintura blanca, salida al rooftop',mob:'Conecta gimnasio, juegos y rooftop'},
 {id:'vestier',n:'Vestier del gimnasio',sn:'Vestier',t:'bano',x:0,y:7,w:3,h:2,ext:1,p:'cer',m:'Cerámica a 1.8 m',mob:'Ducha, banca de madera, lockers',fu:[[2.0,7.1,0.9,1,'ducha'],[0.3,8.45,1.6,0.4,'banca'],[0.1,7.1,1.6,0.4,'lockers']]},
-{id:'rooftop',n:'Rooftop',sn:'Rooftop',t:'ext',x:0,y:9,w:5,h:3,p:'dek',m:'Parapeto de 1 m, luces colgantes',mob:'Sillones exteriores, mesa, materas',fu:[[0.5,9.6,1.8,0.8,'sillon'],[1,10.6,0.8,0.8,'mesaExt']]}]}
+{id:'rooftop',n:'Rooftop',sn:'Rooftop',t:'ext',x:0,y:9,w:5,h:3,p:'dek',m:'Parapeto de 1 m, luces colgantes',mob:'Sillones exteriores, mesa, materas',fu:[[0.1,11.45,0.45,0.45,'matera'],[4.45,11.45,0.45,0.45,'matera'],[4.45,10.3,0.45,0.45,'matera'],[2.3,11.5,1.8,0.4,'jardinera'],[0.5,9.6,1.8,0.8,'sillon'],[1,10.6,0.8,0.8,'mesaExt']]}]}
 ];
 
 /*

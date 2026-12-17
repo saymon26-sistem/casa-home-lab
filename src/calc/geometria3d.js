@@ -288,7 +288,7 @@ export function construirCasa(M, { corte = false, detalle = false } = {}) {
           extra.push(...lamparaColgante(largoX ? x + w * t : x + w / 2, largoX ? y + h / 2 : y + h * t, zf(fl.n) + WH, zf(fl.n) + col.z));
         }
       }
-      for (const p of extra) cajas.push({ ...p, mat: p.foco ? 'foco' : 'mueble:' + p.c, grupo: 'n' + fl.n, mueble: tipo });
+      for (const p of extra) cajas.push({ ...p, mat: p.foco ? 'foco' : (p.planta ? 'planta:' : 'mueble:') + p.c, grupo: 'n' + fl.n, mueble: tipo });
     }
     if (r.t === 'social') luces.push({ x: r.x + r.w / 2, y: r.y + r.h / 2, z: zf(fl.n) + WH - 0.3, nivel: fl.n, room: r.id });
   }

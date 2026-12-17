@@ -34,5 +34,7 @@ export const MUEBLES = {
   billar:     { n: 'Mesa de billar',     h: 0.80, c: '#1f6b3a', solido: true },
   minibar:    { n: 'Minibar',            h: 0.90, c: '#cccccc' },
   banca:      { n: 'Banca de madera',    h: 0.45, c: '#9a6a3c' },
+  matera:     { n: 'Matera',             h: 1.10, c: '#4f7a3a' },
+  jardinera:  { n: 'Jardinera',          h: 0.80, c: '#4f7a3a' },
   lockers:    { n: 'Lockers',            h: 1.80, c: '#6f7b86', solido: true },
 };

@@ -73,3 +73,24 @@ describe('sillas y lámparas', () => {
     for (const c of cables) expect([WH, FH + WH, 2 * FH + WH].some(t => Math.abs(c.z1 - t) < 1e-9)).toBe(true);
   });
 });
+
+describe('entorno (Ultra)', async () => {
+  const { construirEntorno } = await import('../src/calc/entorno.js');
+  const e = construirEntorno();
+  it('las casas vecinas quedan fuera del lote, pegadas a las medianeras', () => {
+    expect(e.colision.length).toBe(2);
+    const [izq, der] = [...e.colision].sort((a, b) => a.x0 - b.x0);
+    expect(izq.x1).toBeLessThanOrEqual(-0.075); expect(izq.x1).toBeGreaterThan(-0.2);
+    expect(der.x0).toBeGreaterThanOrEqual(8.075); expect(der.x0).toBeLessThan(8.2);
+  });
+  it('calle y andenes van delante de la fachada (y < 0) y nada del entorno entra al lote', () => {
+    for (const c of e.cajas) expect(c.x1 <= 0 || c.x0 >= 8 || c.y1 <= 0, JSON.stringify(c)).toBe(true);
+  });
+  it('terraza y rooftop tienen materas y una jardinera', () => {
+    for (const id of ['terraza', 'rooftop']) {
+      const fu = M.ROOMS.find(r => r.id === id).fu.map(f => f[4]);
+      expect(fu.filter(t => t === 'matera').length).toBe(3);
+      expect(fu).toContain('jardinera');
+    }
+  });
+});

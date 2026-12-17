@@ -13,6 +13,7 @@ import { area } from '../calc/cantidades.js';
 import { crearMateriales } from '../three/materiales.js';
 import { mallasCasa } from '../three/escena.js';
 import { crearUltra } from '../three/ultra.js';
+import { construirEntorno } from '../calc/entorno.js';
 import { fichaEspacioHTML } from './espacio.js';
 import { initVista3DCanvas } from './vista3d-canvas.js';
 import { $, esc, fmt } from './formato.js';
@@ -97,7 +98,16 @@ export function initVista3D(M) {
     if (actual) scene.remove(actual.raiz);
     actual = v; scene.add(v.raiz);
   };
-  const recorrido = crearRecorrido(construirCasa(M).colision);
+  // Entorno (solo Ultra): calle, andenes, árboles y casas vecinas; se arma la primera vez.
+  let entorno = null;
+  const verEntorno = on => {
+    if (on && !entorno) { const e = construirEntorno(); entorno = { ...e, ...mallasCasa(e.cajas, mats) }; scene.add(entorno.raiz); }
+    if (entorno) entorno.raiz.visible = on;
+  };
+  // En Ultra las casas vecinas también bloquean el paso.
+  const colisionCasa = construirCasa(M).colision;
+  const recorridos = { normal: crearRecorrido(colisionCasa), ultra: crearRecorrido([...colisionCasa, ...construirEntorno().colision]) };
+  let recorrido = recorridos.normal;
   const PUNTOS = puntosLlegada(M);
 
   // --- Modo gráfico: Normal o Ultra, con sugerencia según la GPU (no se fuerza) ---
@@ -122,6 +132,8 @@ export function initVista3D(M) {
     try { localStorage.setItem(CLAVE_MODO, $('q3d').value); } catch (e) { /* sin almacenamiento */ }
     notaGPU();
     ultra.activar(cal.ultra);
+    verEntorno(cal.ultra);
+    recorrido = cal.ultra ? recorridos.ultra : recorridos.normal;
     renderer.shadowMap.enabled = cal.sombras > 0;
     sol.castShadow = cal.sombras > 0;
     if (cal.sombras) { sol.shadow.mapSize.set(cal.sombras, cal.sombras); sol.shadow.map?.dispose(); sol.shadow.map = null; }
@@ -163,6 +175,7 @@ export function initVista3D(M) {
     }
     ver('parapetos', enRecorrido || (v(3) && !corte));
     ver('cubierta', enRecorrido || (techo && v(3) && !corte));
+    if (entorno?.grupos.vecinas) entorno.grupos.vecinas.visible = enRecorrido || (!corte && v(1) && v(2) && v(3));
     // Intensidad 0 en vez de ocultar: cambiar el número de luces obliga a recompilar los shaders.
     for (const l of actual.luces.children) l.intensity = cal.luces && (enRecorrido || v(l.userData.nivel)) ? l.userData.intensidad : 0;
     sombras();
