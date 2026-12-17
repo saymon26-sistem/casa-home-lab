@@ -15,12 +15,18 @@ import { mallasCasa } from '../three/escena.js';
 import { fichaEspacioHTML } from './espacio.js';
 import { initVista3DCanvas } from './vista3d-canvas.js';
 import { $, esc, fmt } from './formato.js';
+import { clasificarGPU } from '../calc/gpu.js';
 
+/*
+ * Modos gráficos. Normal = lo de la entrega (fluido en gráficos integrados Intel).
+ * Ultra = para tarjetas dedicadas: cielo, sombras suaves en alta resolución, AO, muebles detallados,
+ * entorno y modo noche (ver src/three/ultra.js).
+ */
 const CALIDAD = {
-  baja: { sombras: 0, dpr: 1, luces: false },
-  media: { sombras: 1024, dpr: 1.25, luces: true },
-  alta: { sombras: 2048, dpr: 2, luces: true },
+  normal: { sombras: 1024, dpr: 1.25, luces: true, ultra: false },
+  ultra: { sombras: 4096, dpr: 2, luces: true, ultra: true },
 };
+const CLAVE_MODO = 'casa-3d-modo';
 const P3 = (x, y, z) => new THREE.Vector3(x, z, -y); // planta → Three (ver src/three/escena.js)
 
 function hayWebGL() {
@@ -90,10 +96,27 @@ export function initVista3D(M) {
   const recorrido = crearRecorrido(construirCasa(M).colision);
   const PUNTOS = puntosLlegada(M);
 
-  // --- Calidad ---
-  let cal = CALIDAD.media;
+  // --- Modo gráfico: Normal o Ultra, con sugerencia según la GPU (no se fuerza) ---
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = clasificarGPU(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+  try { const g = localStorage.getItem(CLAVE_MODO); if (CALIDAD[g]) $('q3d').value = g; } catch (e) { /* sin almacenamiento */ }
+  function notaGPU() {
+    const nombre = gpu.nombre || 'no identificada';
+    const sug = gpu.sugerido === 'ultra' ? 'Ultra' : 'Normal';
+    const tipo = { dedicada: 'tarjeta dedicada', integrada: 'gráficos integrados', desconocida: 'tipo desconocido' }[gpu.tipo];
+    $('gpuNota').textContent = `GPU: ${nombre} (${tipo}). Sugerido: ${sug}.`;
+    const b = $('usarSugerido');
+    b.hidden = $('q3d').value === gpu.sugerido;
+    b.textContent = `Usar el modo ${sug}`;
+  }
+  $('usarSugerido').addEventListener('click', () => { $('q3d').value = gpu.sugerido; aplicarCalidad(); });
+
+  let cal = CALIDAD.normal;
   const aplicarCalidad = () => {
-    cal = CALIDAD[$('q3d').value] || CALIDAD.media;
+    cal = CALIDAD[$('q3d').value] || CALIDAD.normal;
+    try { localStorage.setItem(CLAVE_MODO, $('q3d').value); } catch (e) { /* sin almacenamiento */ }
+    notaGPU();
     renderer.shadowMap.enabled = cal.sombras > 0;
     sol.castShadow = cal.sombras > 0;
     if (cal.sombras) { sol.shadow.mapSize.set(cal.sombras, cal.sombras); sol.shadow.map?.dispose(); sol.shadow.map = null; }
@@ -317,12 +340,27 @@ export function initVista3D(M) {
   }
   new ResizeObserver(tamano).observe(cv);
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
+  // Medidor de fps: con «Medir fps» se dibuja en cada cuadro (sin él, el dibujo es bajo demanda).
+  const fps = { n: 0, t0: performance.now(), cpu: 0 };
+  $('vfps').addEventListener('change', () => { $('hudFps').hidden = !$('vfps').checked; fps.n = 0; fps.t0 = performance.now(); fps.cpu = 0; pedir(); });
+  function dibujar() {
+    const a = performance.now();
+    renderer.render(scene, camera);
+    if ($('vfps').checked) {
+      fps.cpu += performance.now() - a; fps.n++;
+      const dt = performance.now() - fps.t0;
+      if (dt > 500) {
+        $('hudFps').textContent = `${cal.ultra ? 'Ultra' : 'Normal'} · ${Math.round(fps.n * 1000 / dt)} fps · ${(dt / fps.n).toFixed(1)} ms/cuadro · CPU ${(fps.cpu / fps.n).toFixed(1)} ms`;
+        fps.n = 0; fps.t0 = performance.now(); fps.cpu = 0;
+      }
+    }
+  }
   function cuadro(t) {
     requestAnimationFrame(cuadro);
     const dt = Math.min(0.05, (t - ultimo) / 1000); ultimo = t;
     if (!visible) return;
-    if (modo === 'walk') { pasoRecorrido(dt); renderer.render(scene, camera); return; }
-    if (orbit.update() || sucio) { sucio = false; renderer.render(scene, camera); }
+    if (modo === 'walk') { pasoRecorrido(dt); dibujar(); return; }
+    if (orbit.update() || sucio || $('vfps').checked) { sucio = false; dibujar(); }
   }
 
   new MutationObserver(tema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -331,5 +369,7 @@ export function initVista3D(M) {
   tema(); vistaInicial(); aplicarCalidad();
   requestAnimationFrame(cuadro);
   // Para depurar y medir desde la consola: solo con ?debug en la dirección.
-  if (new URLSearchParams(location.search).has('debug')) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p } }), mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
+  let depurar = new URLSearchParams(location.search).has('debug');
+  try { depurar ||= localStorage.getItem('debug3d') === '1'; } catch (e) { /* sin almacenamiento */ }
+  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu }), dibujar, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
 }
