@@ -12,6 +12,7 @@ import { crearRecorrido, espacioJugador, puntosLlegada } from '../calc/recorrido
 import { area } from '../calc/cantidades.js';
 import { crearMateriales } from '../three/materiales.js';
 import { mallasCasa } from '../three/escena.js';
+import { crearUltra } from '../three/ultra.js';
 import { fichaEspacioHTML } from './espacio.js';
 import { initVista3DCanvas } from './vista3d-canvas.js';
 import { $, esc, fmt } from './formato.js';
@@ -62,11 +63,13 @@ export function initVista3D(M) {
   Object.assign(sol.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
   sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.02;
   scene.add(hemi, sol, sol.target);
+  
 
   // Suelo alrededor (color del tema)
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ roughness: 1 }));
   suelo.rotation.x = -Math.PI / 2; suelo.position.copy(P3(4, 6, -0.16)); suelo.receiveShadow = true;
   scene.add(suelo);
+  const ultra = crearUltra({ renderer, scene, camera, sol, hemi, suelo });
 
   // --- Casa: dos variantes (completa y cortada a 1.2 m), se arman cuando se necesitan ---
   const variantes = {};
@@ -117,6 +120,7 @@ export function initVista3D(M) {
     cal = CALIDAD[$('q3d').value] || CALIDAD.normal;
     try { localStorage.setItem(CLAVE_MODO, $('q3d').value); } catch (e) { /* sin almacenamiento */ }
     notaGPU();
+    ultra.activar(cal.ultra);
     renderer.shadowMap.enabled = cal.sombras > 0;
     sol.castShadow = cal.sombras > 0;
     if (cal.sombras) { sol.shadow.mapSize.set(cal.sombras, cal.sombras); sol.shadow.map?.dispose(); sol.shadow.map = null; }
@@ -127,7 +131,7 @@ export function initVista3D(M) {
   // --- Tema claro / oscuro ---
   const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
   const cssColor = v => { probe.style.color = `var(--${v})`; return new THREE.Color(getComputedStyle(probe).color); };
-  const tema = () => { scene.background = cssColor('panel'); suelo.material.color = cssColor('bg'); pedir(); };
+  const tema = () => { ultra.fondo(cssColor('panel'), cssColor('bg')); pedir(); };
 
   // --- Cámara exterior (órbita) ---
   const orbit = new OrbitControls(camera, cv);
@@ -336,6 +340,7 @@ export function initVista3D(M) {
     const w = cv.clientWidth, h = cv.clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, cal.dpr));
     renderer.setSize(w, h, false);
+    ultra.tamano(w, h, renderer.getPixelRatio());
     camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); pedir();
   }
   new ResizeObserver(tamano).observe(cv);
@@ -345,7 +350,7 @@ export function initVista3D(M) {
   $('vfps').addEventListener('change', () => { $('hudFps').hidden = !$('vfps').checked; fps.n = 0; fps.t0 = performance.now(); fps.cpu = 0; pedir(); });
   function dibujar() {
     const a = performance.now();
-    renderer.render(scene, camera);
+    if (ultra.activo) ultra.dibujar(); else renderer.render(scene, camera);
     if ($('vfps').checked) {
       fps.cpu += performance.now() - a; fps.n++;
       const dt = performance.now() - fps.t0;
@@ -371,5 +376,5 @@ export function initVista3D(M) {
   // Para depurar y medir desde la consola: solo con ?debug en la dirección.
   let depurar = new URLSearchParams(location.search).has('debug');
   try { depurar ||= localStorage.getItem('debug3d') === '1'; } catch (e) { /* sin almacenamiento */ }
-  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu }), dibujar, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
+  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu }), dibujar, ultra, sol, hemi, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
 }
