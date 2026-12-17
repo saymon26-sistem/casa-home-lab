@@ -38,7 +38,7 @@ $('refNote').textContent=`Rango de referencia en Colombia para 2026: entre $1.8 
 const C=M.credit(B.total,fin);
 $('finTable').innerHTML='<tbody>'+[['Valor de la casa',B.total],['Lote',fin.lote],['Valor total',C.base,1],[`Cuota inicial (${fin.ini} %)`,C.ini],['Monto del crédito',C.P,1],['Cuota mensual fija',C.c,2],[`Total pagado en ${fin.anos} años`,C.pag],['Intereses pagados',C.int]].map(r=>`<tr${r[2]===2?' class="tot"':r[2]?' style="font-weight:700"':''}><td>${r[0]}</td><td class="n">${cop(r[1])}</td></tr>`).join('')+'</tbody>';
 $('k-area').textContent=fmt(Q.Acov,1)+' m²';$('k-total').textContent=mill(B.total);$('k-m2').textContent=mill(B.m2);$('k-cuota').textContent=mill(C.c);
-last=B;window.__last=B;drawEsc()}
+last=B;window.__last=B;drawEsc();document.dispatchEvent(new CustomEvent('presupuesto',{detail:B}))}
 buildBud();recalc();
 $('escSel').addEventListener('change',e=>{escId=e.target.value;save('casa-esc-v1',{id:escId});
 prices=preciosEscenario(ITEMS,prices,escenario(escId));save('casa-precios-v1',prices);buildBud();recalc();

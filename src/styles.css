@@ -88,3 +88,7 @@ body.imp-pres tr,body.imp-pres .bars>div{break-inside:avoid}
 body.imp-pres h3{break-after:avoid}
 }
 @media print{body.imp-pres table{font-size:11px}body.imp-pres th,body.imp-pres td{padding:4px 6px}body.imp-pres .scroll{overflow:visible}}
+/* Fase 4: cronograma y flujo de caja */
+.flujo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:820px){.flujo{grid-template-columns:minmax(0,1fr)}}
+.gb{outline:none}.gb:hover rect[rx],.gb:hover path,.gb:hover circle,.gb:focus-visible rect[rx],.gb:focus-visible path,.gb:focus-visible circle{filter:brightness(1.15)}
+.gb:focus-visible rect[fill=transparent]{stroke:var(--brick);stroke-width:2}

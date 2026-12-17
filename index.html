@@ -20,7 +20,7 @@
 </div>
 </div></header>
 <nav aria-label="Secciones"><div class="scroll">
-<a href="#plantas">Plantas</a><a href="#fachada">Fachada</a><a href="#corte">Corte</a><a href="#vista-3d">Vista 3D</a><a href="#cantidades">Cantidades</a><a href="#presupuesto">Presupuesto</a><a href="#financiacion">Financiación</a><a href="#supuestos">Supuestos</a>
+<a href="#plantas">Plantas</a><a href="#fachada">Fachada</a><a href="#corte">Corte</a><a href="#vista-3d">Vista 3D</a><a href="#cantidades">Cantidades</a><a href="#presupuesto">Presupuesto</a><a href="#cronograma">Cronograma</a><a href="#financiacion">Financiación</a><a href="#supuestos">Supuestos</a>
 <button type="button" id="presentar" class="nav-pres">Presentar</button>
 </div></nav>
 
@@ -123,6 +123,20 @@
 <div class="panel" style="margin-top:20px;max-width:560px">
 <h3>Costos indirectos</h3>
 <div id="indInputs"></div>
+</div>
+</div></section>
+
+<section id="cronograma"><div class="wrap">
+<h2>Cronograma y flujo de caja</h2>
+<p class="lead">Cada barra dura lo que tarda su capítulo: la cantidad de obra dividida por un rendimiento típico por cuadrilla, más los días fijos (curado, pruebas). El costo de cada capítulo se reparte en sus días y los indirectos van en proporción. Pasa el mouse por una barra para ver el cálculo.</p>
+<div class="panel"><h3>Cronograma de obra</h3><p class="note" id="cronoResumen"></p><svg id="ganttSvg" style="width:100%;height:auto;display:block" role="img" aria-label="Diagrama de Gantt por capítulos"></svg></div>
+<div class="grid2 flujo" style="margin-top:20px">
+<div class="panel"><h3>Inversión de cada mes</h3><div id="flujoMes"></div></div>
+<div class="panel"><h3>Inversión acumulada</h3><div id="flujoAcum"></div></div>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div class="panel"><h3>Flujo de caja</h3><div class="scroll"><table id="flujoTable" class="stack"></table></div></div>
+<div class="panel"><h3>Duraciones y rendimientos</h3><p class="note">Días: de trabajo según el rendimiento; entre paréntesis, el calendario cuando debe esperar al capítulo anterior. Los rendimientos son supuestos de obra pequeña.</p><div class="scroll"><table id="cronoTable" class="stack"></table></div></div>
 </div>
 </div></section>
 

@@ -31,7 +31,7 @@ src/data/muebles.js   Altura, color y si bloquea el paso, por tipo de mueble
 src/calc/             Funciones puras: muros, cantidades, presupuesto, crédito,
                       geometría 3D (cajas), movimiento del recorrido y planos 2D (aberturas, corte A-A')
 src/three/            Materiales generados por código y mallas de Three.js
-src/ui/               Plantas, fachada, corte, exportar, presentación, 3D/recorrido, cantidades, presupuesto y financiación
+src/ui/               Plantas, fachada, corte, exportar, presentación, escenarios, cronograma, 3D/recorrido, cantidades, presupuesto y financiación
 tests/                Pruebas con las cifras de referencia
 referencia/           index.html original (la paridad se prueba contra él)
 ```
@@ -49,6 +49,7 @@ referencia/           index.html original (la paridad se prueba contra él)
 - **Presupuesto**: precios editables (se guardan en el navegador), mano de obra por capítulo y AIU.
 - **Escenarios de acabados**: básico, medio y premium. El selector del presupuesto cambia los precios de pisos, carpintería y aparatos; la tabla compara el costo de esos capítulos, el total y el costo por m² de los tres (básico ≈ $406.9 M, medio ≈ $450.5 M, premium ≈ $566.5 M con los valores por defecto). Los precios de básico y premium son supuestos (`ESCENARIOS` en `src/data/precios.js`).
 - **Exportar el presupuesto**: «Descargar Excel» genera `presupuesto-casa-home-lab.xlsx` con SheetJS (empaquetado, funciona sin internet) con las hojas Portada, Presupuesto, Resumen y Escenarios. «Exportar PDF» abre la impresión del navegador con una hoja de estilos propia: portada (proyecto, autor, fecha y escenario) y luego el presupuesto; en el diálogo se escoge «Guardar como PDF».
+- **Cronograma y flujo de caja**: Gantt por capítulos. Cada duración = días fijos + cantidad de obra ÷ (rendimiento × cuadrillas), con dependencias entre capítulos (`src/data/cronograma.js`, rendimientos supuestos). Con los valores por defecto da 132 días hábiles (unos 5.5 meses de 24 días). El flujo reparte el costo de cada capítulo en sus días y los indirectos en proporción; muestra la inversión de cada mes y la acumulada, que termina en el costo total. Se recalcula al cambiar precios o escenario y aparece como diapositiva en «Presentar».
 - **Financiación**: cuota fija mensual con tasa efectiva anual, cuota inicial y plazo editables.
 
 ## Supuestos del modelo 3D
