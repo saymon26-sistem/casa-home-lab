@@ -70,7 +70,7 @@ export function initVista3D(M) {
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ roughness: 1 }));
   suelo.rotation.x = -Math.PI / 2; suelo.position.copy(P3(4, 6, -0.16)); suelo.receiveShadow = true;
   scene.add(suelo);
-  const ultra = crearUltra({ renderer, scene, camera, sol, hemi, suelo });
+  const ultra = crearUltra({ renderer, scene, camera, sol, hemi, suelo, materiales: { foco: mats.get('foco'), vidrio: mats.get('vidrio') } });
 
   // --- Casa: dos variantes (completa y cortada a 1.2 m), se arman cuando se necesitan ---
   const variantes = {};
@@ -80,10 +80,11 @@ export function initVista3D(M) {
       const casa = construirCasa(M, { corte, detalle: cal.ultra });
       const m = mallasCasa(casa.cajas, mats);
       const luces = new THREE.Group();
-      for (const l of casa.luces) {
+      for (const l of [...casa.luces, ...casa.lucesNoche.map(x => ({ ...x, noche: true }))]) {
         const p = new THREE.PointLight('#ffc98a', 5, 7, 2);
         p.position.copy(P3(l.x, l.y, l.z));
-        p.userData.nivel = l.nivel; p.userData.intensidad = p.intensity;
+        p.userData.nivel = l.nivel; p.userData.intensidad = p.intensity; p.userData.noche = !!l.noche;
+        p.visible = !l.noche; // las luces que solo son de noche se apagan de día (sin costo en el shader)
         luces.add(p);
       }
       m.raiz.add(luces);
@@ -133,6 +134,8 @@ export function initVista3D(M) {
     notaGPU();
     ultra.activar(cal.ultra);
     verEntorno(cal.ultra);
+    $('ultraOpts').hidden = !cal.ultra;
+    if (!cal.ultra) $('vnoche').checked = false;
     recorrido = cal.ultra ? recorridos.ultra : recorridos.normal;
     renderer.shadowMap.enabled = cal.sombras > 0;
     sol.castShadow = cal.sombras > 0;
@@ -177,11 +180,16 @@ export function initVista3D(M) {
     ver('cubierta', enRecorrido || (techo && v(3) && !corte));
     if (entorno?.grupos.vecinas) entorno.grupos.vecinas.visible = enRecorrido || (!corte && v(1) && v(2) && v(3));
     // Intensidad 0 en vez de ocultar: cambiar el número de luces obliga a recompilar los shaders.
-    for (const l of actual.luces.children) l.intensity = cal.luces && (enRecorrido || v(l.userData.nivel)) ? l.userData.intensidad : 0;
+    const noche = ultra.noche;
+    for (const l of actual.luces.children) {
+      if (l.userData.noche) l.visible = noche;
+      l.intensity = cal.luces && (enRecorrido || v(l.userData.nivel)) ? l.userData.intensidad * (noche ? 1.6 : 1) : 0;
+    }
     sombras();
   }
   ['v1', 'v2', 'v3', 'vcut', 'vroof'].forEach(id => $(id).addEventListener('change', visibilidad));
   $('q3d').addEventListener('change', aplicarCalidad);
+  $('vnoche').addEventListener('change', () => { ultra.ponerNoche($('vnoche').checked); visibilidad(); });
 
   // --- Clic en un piso (modo exterior): ficha del espacio ---
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();

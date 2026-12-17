@@ -28,7 +28,7 @@ function cielo(dirSol, disco = true) {
  * @param ctx {renderer, scene, camera, sol, hemi}
  * @returns objeto con activar(on), dibujar(), tamano(w, h, dpr)
  */
-export function crearUltra({ renderer, scene, camera, sol, hemi, suelo }) {
+export function crearUltra({ renderer, scene, camera, sol, hemi, suelo, materiales }) {
   const dirSol = sol.position.clone().sub(sol.target.position).normalize();
   const sky = cielo(dirSol);
   sky.visible = false;
@@ -63,12 +63,35 @@ export function crearUltra({ renderer, scene, camera, sol, hemi, suelo }) {
     composer.addPass(new SMAAPass());
   };
 
-  const normal = { hemi: hemi.intensity, sol: sol.intensity, bias: sol.shadow.bias };
+  const normal = { hemi: hemi.intensity, sol: sol.intensity, bias: sol.shadow.bias, solColor: sol.color.clone(), hemiColor: hemi.color.clone() };
+  const NOCHE = new THREE.Color('#0a1222');
+  let noche = false;
+  const { foco, vidrio } = materiales;
+  const vidrioDia = { emissive: vidrio.emissive.clone(), opacity: vidrio.opacity };
+
+  /** Día: cielo y sol. Noche: cielo oscuro, luna fría y tenue, bombillos y ventanas encendidos. */
+  function aplicarHora() {
+    if (!activo) return;
+    sky.visible = !noche;
+    scene.background = noche ? NOCHE : null;
+    scene.environmentIntensity = noche ? 0.03 : 0.3;
+    sol.intensity = noche ? 0.35 : 3;
+    sol.color.set(noche ? '#9db4ff' : normal.solColor);
+    hemi.intensity = noche ? 0.12 : 0.55;
+    hemi.color.set(noche ? '#6b7fa8' : normal.hemiColor);
+    renderer.toneMappingExposure = noche ? 0.9 : 0.6;
+    foco.emissiveIntensity = noche ? 6 : 0.6;
+    vidrio.emissive.set(noche ? '#ffb769' : vidrioDia.emissive);
+    vidrio.emissiveIntensity = noche ? 0.55 : 1;
+    vidrio.opacity = noche ? 0.55 : vidrioDia.opacity;
+  }
   let activo = false, fondoNormal = null, sueloNormal = suelo.material.color.clone();
   const PASTO = new THREE.Color('#6f7f52');
 
   return {
     get activo() { return activo; },
+    get noche() { return noche; },
+    ponerNoche(on) { noche = !!on && activo; aplicarHora(); },
     sky,
     get composer() { return composer; },
     get ao() { return ao; },
@@ -88,7 +111,12 @@ export function crearUltra({ renderer, scene, camera, sol, hemi, suelo }) {
         sol.shadow.radius = 4;          // borde de sombra suave (PCF con radio)
         sol.shadow.bias = -0.0002;
         renderer.toneMappingExposure = 0.6;
+        aplicarHora();
       } else {
+        noche = false;
+        foco.emissiveIntensity = 0.6;
+        vidrio.emissive.copy(vidrioDia.emissive); vidrio.emissiveIntensity = 1; vidrio.opacity = vidrioDia.opacity;
+        sol.color.copy(normal.solColor); hemi.color.copy(normal.hemiColor);
         scene.background = fondoNormal;
         scene.environment = null;
         suelo.material.color.copy(sueloNormal);

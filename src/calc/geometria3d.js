@@ -185,7 +185,7 @@ export function construirCasa(M, { corte = false, detalle = false } = {}) {
   const ubic = ubicaciones(OP);
   const segs = segmentos(WALLS);
   const esc = escalera();
-  const cajas = [], colision = [], luces = [];
+  const cajas = [], colision = [], luces = [], lucesNoche = [];
 
   // --- Muros ---
   for (const seg of segs) {
@@ -290,8 +290,11 @@ export function construirCasa(M, { corte = false, detalle = false } = {}) {
       }
       for (const p of extra) cajas.push({ ...p, mat: p.foco ? 'foco' : (p.planta ? 'planta:' : 'mueble:') + p.c, grupo: 'n' + fl.n, mueble: tipo });
     }
-    if (r.t === 'social') luces.push({ x: r.x + r.w / 2, y: r.y + r.h / 2, z: zf(fl.n) + WH - 0.3, nivel: fl.n, room: r.id });
+    const luz = { x: r.x + r.w / 2, y: r.y + r.h / 2, z: zf(fl.n) + WH - 0.3, nivel: fl.n, room: r.id };
+    if (r.t === 'social') luces.push(luz);
+    // Modo noche (detalle): una luz más en cada espacio interior que no es social.
+    else if (detalle && r.t !== 'ext' && !r.st) lucesNoche.push(luz);
   }
 
-  return { cajas, colision, luces, esc };
+  return { cajas, colision, luces, lucesNoche, esc };
 }

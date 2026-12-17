@@ -94,3 +94,15 @@ describe('entorno (Ultra)', async () => {
     }
   });
 });
+
+describe('luces de noche', () => {
+  it('solo con detalle: una por espacio interior no social, ninguna en terraza, rooftop ni escalera', () => {
+    expect(construirCasa(M).lucesNoche).toEqual([]);
+    const { luces, lucesNoche } = construirCasa(M, { detalle: true });
+    const ids = lucesNoche.map(l => l.room);
+    expect(ids).toContain('habP');
+    expect(ids).toContain('garaje');
+    for (const id of ['terraza', 'rooftop', 'sala', 'esc1']) expect(ids).not.toContain(id);
+    expect(new Set([...ids, ...luces.map(l => l.room)]).size).toBe(ids.length + luces.length);
+  });
+});
