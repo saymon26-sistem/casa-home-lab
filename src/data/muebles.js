@@ -8,6 +8,7 @@ export const MUEBLES = {
   sillon:     { n: 'Sillón exterior',    h: 0.75, c: '#8d8579' },
   mesaCentro: { n: 'Mesa de centro',     h: 0.40, c: '#9a6a3c' },
   muebleTv:   { n: 'Mueble de TV',       h: 0.45, z0: 0.35, c: '#2b2b2b' },
+  nevera:     { n: 'Nevera',             h: 1.80, c: '#d4d7da', solido: true },
   meson:      { n: 'Mesón de cocina',    h: 0.90, c: '#d9d4cc', solido: true },
   isla:       { n: 'Isla con barra',     h: 0.95, c: '#3a3a3a', solido: true },
   mesa:       { n: 'Mesa',               h: 0.75, c: '#9a6a3c', solido: true },

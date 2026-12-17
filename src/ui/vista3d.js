@@ -74,8 +74,9 @@ export function initVista3D(M) {
   // --- Casa: dos variantes (completa y cortada a 1.2 m), se arman cuando se necesitan ---
   const variantes = {};
   const variante = corte => {
-    if (!variantes[corte]) {
-      const casa = construirCasa(M, { corte });
+    const clave = corte + (cal.ultra ? '-ultra' : '');
+    if (!variantes[clave]) {
+      const casa = construirCasa(M, { corte, detalle: cal.ultra });
       const m = mallasCasa(casa.cajas, mats);
       const luces = new THREE.Group();
       for (const l of casa.luces) {
@@ -85,9 +86,9 @@ export function initVista3D(M) {
         luces.add(p);
       }
       m.raiz.add(luces);
-      variantes[corte] = { ...m, casa, luces };
+      variantes[clave] = { ...m, casa, luces };
     }
-    return variantes[corte];
+    return variantes[clave];
   };
   let actual = null;
   const usarVariante = corte => {
@@ -376,5 +377,5 @@ export function initVista3D(M) {
   // Para depurar y medir desde la consola: solo con ?debug en la dirección.
   let depurar = new URLSearchParams(location.search).has('debug');
   try { depurar ||= localStorage.getItem('debug3d') === '1'; } catch (e) { /* sin almacenamiento */ }
-  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu }), dibujar, ultra, sol, hemi, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
+  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu }), dibujar, ultra, sol, hemi, orbit, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
 }

@@ -9,6 +9,7 @@
  */
 import { FH, WH, SLAB, ESCALERA } from '../data/casa.js';
 import { MUEBLES } from '../data/muebles.js';
+import { piezasMueble, sillasMesa, lamparaColgante } from './muebles3d.js';
 
 /** Espesor de muro por tipo (m). */
 export const ESPESOR = { ext: 0.20, int: 0.10, par: 0.15 };
@@ -173,7 +174,13 @@ export function alturaSuelo(x, y, z, esc = escalera()) {
  * @param M modelo (crearModelo)
  * @param opts.corte muros cortados a 1.2 m (vista exterior)
  */
-export function construirCasa(M, { corte = false } = {}) {
+// Lámparas colgantes del modo detallado: sobre qué muebles, cuántas y a qué altura sobre el piso.
+const COLGANTES = { mesa: { n: 1, z: 1.55 }, isla: { n: 2, z: 1.7 }, billar: { n: 2, z: 1.6 } };
+
+/**
+ * @param detalle muebles con forma real (modo Ultra); si no, una caja por mueble (modo Normal).
+ */
+export function construirCasa(M, { corte = false, detalle = false } = {}) {
   const { F, OP, WALLS } = M;
   const ubic = ubicaciones(OP);
   const segs = segmentos(WALLS);
@@ -268,8 +275,20 @@ export function construirCasa(M, { corte = false } = {}) {
       if (!m) continue;
       const z0 = zf(fl.n) + (m.z0 || 0);
       const caja = { x0: x, x1: x + w, y0: y, y1: y + h, z0, z1: z0 + m.h };
-      cajas.push({ ...caja, mat: 'mueble:' + m.c, grupo: 'n' + fl.n, mueble: tipo });
       if (m.solido) colision.push(caja);
+      const piezas = detalle && piezasMueble(tipo, [x, y, w, h], r, z0);
+      if (!piezas) { cajas.push({ ...caja, mat: 'mueble:' + m.c, grupo: 'n' + fl.n, mueble: tipo }); continue; }
+      const extra = [...piezas];
+      if (tipo === 'mesa') extra.push(...sillasMesa([x, y, w, h], z0));
+      const col = COLGANTES[tipo];
+      if (col && !corte) {
+        const largoX = w >= h;
+        for (let i = 0; i < col.n; i++) {
+          const t = (i + 0.5) / col.n;
+          extra.push(...lamparaColgante(largoX ? x + w * t : x + w / 2, largoX ? y + h / 2 : y + h * t, zf(fl.n) + WH, zf(fl.n) + col.z));
+        }
+      }
+      for (const p of extra) cajas.push({ ...p, mat: p.foco ? 'foco' : 'mueble:' + p.c, grupo: 'n' + fl.n, mueble: tipo });
     }
     if (r.t === 'social') luces.push({ x: r.x + r.w / 2, y: r.y + r.h / 2, z: zf(fl.n) + WH - 0.3, nivel: fl.n, room: r.id });
   }

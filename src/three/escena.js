@@ -5,6 +5,13 @@
  * Las cajas se agrupan por grupo y material en una sola malla para pocas llamadas de dibujo.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Primitivas redondas de los muebles detallados (cilindro y esfera de diámetro 1, alto 1).
+const PRIMITIVAS = {
+  cilindro: new THREE.CylinderGeometry(0.5, 0.5, 1, 18),
+  esfera: new THREE.SphereGeometry(0.5, 16, 10),
+};
 
 // Caras de una caja en coordenadas de planta: normal, eje fijo y ejes UV (en metros).
 const CARAS = {
@@ -50,7 +57,18 @@ class Lote {
 export function mallasCasa(cajas, materiales) {
   const lotes = new Map(); // `${grupo}|${mat}` → Lote
   const lote = (g, m) => { const k = g + '|' + m; if (!lotes.has(k)) lotes.set(k, new Lote()); return lotes.get(k); };
+  const redondas = new Map(); // `${grupo}|${mat}` → geometrías de cilindros y esferas
+  const m4 = new THREE.Matrix4();
   for (const c of cajas) {
+    if (c.forma && c.forma !== 'caja') {
+      const k = c.grupo + '|' + c.mat;
+      lote(c.grupo, c.mat);
+      if (!redondas.has(k)) redondas.set(k, []);
+      // Planta (x, y, z) → Three (x, z, −y): ancho en x, alto en y, fondo en z.
+      m4.makeScale(c.x1 - c.x0, c.z1 - c.z0, c.y1 - c.y0).setPosition((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2, -(c.y0 + c.y1) / 2);
+      redondas.get(k).push(PRIMITIVAS[c.forma].clone().applyMatrix4(m4));
+      continue;
+    }
     if (c.piso) { lote(c.grupo, c.mat).cara(c, '+z'); continue; } // acabado de piso: solo la cara de arriba
     for (const k of Object.keys(CARAS)) lote(c.grupo, (c.caras && c.caras[k]) || c.mat).cara(c, k);
   }
@@ -58,7 +76,12 @@ export function mallasCasa(cajas, materiales) {
   for (const [k, l] of lotes) {
     const [g, m] = k.split('|');
     if (!grupos[g]) { grupos[g] = new THREE.Group(); grupos[g].name = g; raiz.add(grupos[g]); }
-    const malla = new THREE.Mesh(l.geometria(), materiales.get(m));
+    let geo = l.geometria();
+    if (redondas.has(k)) {
+      const partes = l.idx.length ? [geo, ...redondas.get(k)] : redondas.get(k);
+      geo = mergeGeometries(partes, false);
+    }
+    const malla = new THREE.Mesh(geo, materiales.get(m));
     malla.name = k;
     const vidrio = m === 'vidrio';
     malla.castShadow = !vidrio;

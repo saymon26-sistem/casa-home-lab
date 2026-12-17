@@ -110,6 +110,8 @@ export function crearMateriales(renderer) {
     cau: std({ map: tex(liso('#2d2f31', 29, 0.25), 1), roughness: 0.95 }),
     madera: std({ map: tex(tablas(5, [26, 48, 34], '#2b1b10', 31), 1), roughness: 0.6 }),
     garaje: std({ color: '#8d9196', roughness: 0.5, metalness: 0.3 }),
+    // Bombillos de las lámparas: brillan solos (de noche suben su intensidad).
+    foco: new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffd59a', emissiveIntensity: 0.6, roughness: 0.4 }),
     vidrio: new THREE.MeshStandardMaterial({
       color: '#9fc3d6', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide,
     }),
