@@ -1,5 +1,5 @@
 /*
- * Modo Ultra (tarjetas dedicadas): cielo procedural, luz de entorno sacada del mismo cielo,
+ * Modo Ultra (tarjetas dedicadas): cielo procedural, luz de entorno de un domo neutro y cálido,
  * sombras suaves de alta resolución, ambient occlusion (N8AO), tone mapping ACES y antialiasing SMAA.
  * Todo se genera en el navegador: no se descarga nada.
  */
@@ -20,7 +20,7 @@ function cielo(dirSol, disco = true) {
   u.mieCoefficient.value = 0.004;
   u.mieDirectionalG.value = 0.8;
   u.sunPosition.value.copy(dirSol);
-  u.showSunDisc.value = disco ? 1 : 0; // el disco del sol quemaría el mapa de entorno
+  u.showSunDisc.value = disco ? 1 : 0;
   return s;
 }
 
@@ -34,13 +34,22 @@ export function crearUltra({ renderer, scene, camera, sol, hemi, suelo, material
   sky.visible = false;
   scene.add(sky);
 
-  // Luz de entorno: el cielo convertido en un mapa de reflejos (PMREM), una sola vez.
+  // Luz de entorno: un domo con degradado (cenit blanco neutro, horizonte crema, suelo pardo)
+  // convertido en mapa de reflejos (PMREM), una sola vez. El cielo de Preetham es muy azul:
+  // como luz ambiente teñía de frío todo el interior, así que solo se usa de fondo.
   let entorno = null;
   const generarEntorno = () => {
     if (entorno) return entorno;
     const pm = new THREE.PMREMGenerator(renderer);
     const sc = new THREE.Scene();
-    sc.add(cielo(dirSol, false));
+    sc.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false,
+      uniforms: { cenit: { value: new THREE.Color('#e8ecef') }, horizonte: { value: new THREE.Color('#f4e7d6') }, suelo: { value: new THREE.Color('#7d6b58') } },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform vec3 cenit, horizonte, suelo; varying vec3 vDir;
+        void main(){ float y = vDir.y; vec3 c = y > 0.0 ? mix(horizonte, cenit, pow(y, 0.6)) : mix(horizonte, suelo, pow(-y, 0.4));
+        gl_FragColor = vec4(c * 2.0, 1.0); }`,
+    })));
     entorno = pm.fromScene(sc, 0, 0.1, 500).texture;
     pm.dispose();
     return entorno;
@@ -63,7 +72,26 @@ export function crearUltra({ renderer, scene, camera, sol, hemi, suelo, material
     composer.addPass(new SMAAPass());
   };
 
-  const normal = { hemi: hemi.intensity, sol: sol.intensity, bias: sol.shadow.bias, solColor: sol.color.clone(), hemiColor: hemi.color.clone() };
+  // Interior: los materiales de adentro reflejan poco el cielo; los de afuera quedan igual.
+  const EXTERIOR = /^(panete|ladrillo|concreto|garaje|vidrio|losa|color:|planta:)/;
+  const AJUSTE = { por: { roughness: 0.55, color: '#f3e6d4' }, cer: { color: '#f5ece0' } };
+  function ajustarMateriales(lista) {
+    for (const m of lista) {
+      if (!m.isMeshStandardMaterial || !m.name) continue;
+      const u = m.userData;
+      if (!u.ultraBase) u.ultraBase = { envMapIntensity: m.envMapIntensity, roughness: m.roughness, color: m.color.clone() };
+      const b = u.ultraBase, a = AJUSTE[m.name] || {};
+      if (activo) {
+        m.envMapIntensity = EXTERIOR.test(m.name) ? 1 : 0.35;
+        m.roughness = a.roughness ?? b.roughness;
+        if (a.color) m.color.set(a.color); else m.color.copy(b.color);
+      } else {
+        m.envMapIntensity = b.envMapIntensity; m.roughness = b.roughness; m.color.copy(b.color);
+      }
+    }
+  }
+
+  const normal = { hemi: hemi.intensity, sol: sol.intensity, bias: sol.shadow.bias, solColor: sol.color.clone(), hemiColor: hemi.color.clone(), hemiSuelo: hemi.groundColor.clone() };
   const NOCHE = new THREE.Color('#0a1222');
   let noche = false;
   const { foco, vidrio } = materiales;
@@ -74,12 +102,13 @@ export function crearUltra({ renderer, scene, camera, sol, hemi, suelo, material
     if (!activo) return;
     sky.visible = !noche;
     scene.background = noche ? NOCHE : null;
-    scene.environmentIntensity = noche ? 0.03 : 0.3;
+    scene.environmentIntensity = noche ? 0.03 : 0.45;
     sol.intensity = noche ? 0.35 : 3;
     sol.color.set(noche ? '#9db4ff' : normal.solColor);
-    hemi.intensity = noche ? 0.12 : 0.55;
-    hemi.color.set(noche ? '#6b7fa8' : normal.hemiColor);
-    renderer.toneMappingExposure = noche ? 0.9 : 0.6;
+    hemi.intensity = noche ? 0.12 : 0.4;
+    hemi.color.set(noche ? '#6b7fa8' : '#ffe9d0');      // cielo del hemisférico cálido: menos azul adentro
+    hemi.groundColor.set(noche ? '#3a332c' : '#d6c9b8'); // ilumina las caras que miran abajo (techos)
+    renderer.toneMappingExposure = noche ? 0.85 : 0.48;
     foco.emissiveIntensity = noche ? 6 : 0.6;
     vidrio.emissive.set(noche ? '#ffb769' : vidrioDia.emissive);
     vidrio.emissiveIntensity = noche ? 0.55 : 1;
@@ -90,6 +119,7 @@ export function crearUltra({ renderer, scene, camera, sol, hemi, suelo, material
 
   return {
     get activo() { return activo; },
+    ajustarMateriales,
     get noche() { return noche; },
     ponerNoche(on) { noche = !!on && activo; aplicarHora(); },
     sky,
@@ -104,19 +134,17 @@ export function crearUltra({ renderer, scene, camera, sol, hemi, suelo, material
         fondoNormal = scene.background;
         scene.background = null;
         scene.environment = generarEntorno();
-        scene.environmentIntensity = 0.3;
+        scene.environmentIntensity = 0.45;
         suelo.material.color.copy(PASTO);
-        hemi.intensity = 0.55;
         sol.intensity = 3;
         sol.shadow.radius = 4;          // borde de sombra suave (PCF con radio)
         sol.shadow.bias = -0.0002;
-        renderer.toneMappingExposure = 0.6;
         aplicarHora();
       } else {
         noche = false;
         foco.emissiveIntensity = 0.6;
         vidrio.emissive.copy(vidrioDia.emissive); vidrio.emissiveIntensity = 1; vidrio.opacity = vidrioDia.opacity;
-        sol.color.copy(normal.solColor); hemi.color.copy(normal.hemiColor);
+        sol.color.copy(normal.solColor); hemi.color.copy(normal.hemiColor); hemi.groundColor.copy(normal.hemiSuelo);
         scene.background = fondoNormal;
         scene.environment = null;
         suelo.material.color.copy(sueloNormal);

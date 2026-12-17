@@ -116,6 +116,7 @@ export function crearMateriales(renderer) {
       color: '#9fc3d6', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide,
     }),
   };
+  for (const [k, m] of Object.entries(M)) m.name = k; // el modo Ultra ajusta por nombre
   const muebles = new Map();
   return {
     get(clave) {
@@ -123,7 +124,7 @@ export function crearMateriales(renderer) {
       // 'mueble:#hex' y 'color:#hex': color liso; 'planta:#hex': facetado (low-poly).
       const m = clave.match(/^(mueble|color|planta):(#[0-9a-f]{3,6})$/i);
       if (m) {
-        if (!muebles.has(clave)) muebles.set(clave, std({ color: m[2], roughness: m[1] === 'mueble' ? 0.7 : 0.9, flatShading: m[1] === 'planta' }));
+        if (!muebles.has(clave)) muebles.set(clave, std({ name: clave, color: m[2], roughness: m[1] === 'mueble' ? 0.7 : 0.9, flatShading: m[1] === 'planta' }));
         return muebles.get(clave);
       }
       return M.pintura;

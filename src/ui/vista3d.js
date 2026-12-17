@@ -31,6 +31,7 @@ const CALIDAD = {
   ultra: { sombras: 4096, dpr: 2, luces: true, ultra: true },
 };
 const CLAVE_MODO = 'casa-3d-modo';
+const LUZ_3000K = '#ffb46b'; // color de una fuente de 3000 K en sRGB
 const P3 = (x, y, z) => new THREE.Vector3(x, z, -y); // planta → Three (ver src/three/escena.js)
 
 function hayWebGL() {
@@ -83,7 +84,8 @@ export function initVista3D(M) {
       const m = mallasCasa(casa.cajas, mats);
       const luces = new THREE.Group();
       for (const l of [...casa.luces, ...casa.lucesNoche.map(x => ({ ...x, noche: true }))]) {
-        const p = new THREE.PointLight('#ffc98a', 5, 7, 2);
+        // Ultra: blanco cálido de ≈3000 K; Normal conserva su tono.
+        const p = new THREE.PointLight(cal.ultra ? LUZ_3000K : '#ffc98a', 5, 7, 2);
         p.position.copy(P3(l.x, l.y, l.z));
         p.userData.nivel = l.nivel; p.userData.intensidad = p.intensity; p.userData.noche = !!l.noche;
         p.visible = !l.noche; // las luces que solo son de noche se apagan de día (sin costo en el shader)
@@ -99,6 +101,7 @@ export function initVista3D(M) {
         hojas.push({ q, pivote, hoja });
       }
       variantes[clave] = { ...m, casa, luces };
+      ultra.ajustarMateriales(mats.todos()); // los muebles crean materiales nuevos
     }
     return variantes[clave];
   };
@@ -151,6 +154,7 @@ export function initVista3D(M) {
     notaGPU();
     ultra.activar(cal.ultra);
     verEntorno(cal.ultra);
+    ultra.ajustarMateriales(mats.todos());
     $('ultraOpts').hidden = !cal.ultra;
     if (!cal.ultra) $('vnoche').checked = false;
     recorrido = cal.ultra ? recorridos.ultra : recorridos.normal;
@@ -478,5 +482,5 @@ export function initVista3D(M) {
   // Para depurar y medir desde la consola: solo con ?debug en la dirección.
   let depurar = new URLSearchParams(location.search).has('debug');
   try { depurar ||= localStorage.getItem('debug3d') === '1'; } catch (e) { /* sin almacenamiento */ }
-  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu, puertas }), alternarPuerta, paso: dt => pasoRecorrido(dt), dibujar, ultra, sol, hemi, orbit, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
+  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu, puertas }), alternarPuerta, paso: dt => pasoRecorrido(dt), ponerEn, dibujar, ultra, sol, hemi, orbit, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
 }
