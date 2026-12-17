@@ -29,17 +29,20 @@ src/data/casa.js      Geometría: pisos, espacios, muebles, aberturas y escalera
 src/data/precios.js   Capítulos, ítems, precios unitarios, indirectos y supuestos
 src/data/muebles.js   Altura, color y si bloquea el paso, por tipo de mueble
 src/calc/             Funciones puras: muros, cantidades, presupuesto, crédito,
-                      geometría 3D (cajas) y movimiento del recorrido
+                      geometría 3D (cajas), movimiento del recorrido y planos 2D (aberturas, corte A-A')
 src/three/            Materiales generados por código y mallas de Three.js
-src/ui/               Plantas, fachada, 3D/recorrido, cantidades, presupuesto y financiación
+src/ui/               Plantas, fachada, corte, exportar, presentación, 3D/recorrido, cantidades, presupuesto y financiación
 tests/                Pruebas con las cifras de referencia
 referencia/           index.html original (la paridad se prueba contra él)
 ```
 
 ## Qué hace cada sección
 
-- **Plantas**: plano de cada piso con muebles; al tocar un espacio se ve su área, acabados y mobiliario.
+- **Plantas**: plano de cada piso visto desde arriba con la fachada arriba (garaje a la derecha, como se ve desde la calle). Muestra muebles, todas las puertas con su arco de giro, ventanas, corredizas y la línea del corte A-A'. Al tocar un espacio se ve su área, acabados y mobiliario.
 - **Fachada**: alzado frontal con niveles y materiales.
+- **Corte A-A'**: corte longitudinal por x = 3.70 m (puerta principal, escalera y su ventana vertical). Sale de cortar las mismas cajas del 3D: losas, muros, peldaños, vidrios y niveles.
+- **Exportar planos**: cada planta, la fachada y el corte se descargan en SVG (a escala 1:50 real: 1 m = 20 mm) o PNG a 200 ppp, con rótulo de nombre, escala, autor y fecha.
+- **Presentar** (botón en la barra de secciones): pantalla completa con la portada y cada sección como diapositiva. Flechas, Re Pág/Av Pág o espacio para avanzar; Inicio/Fin; Esc para salir. Dentro del recorrido 3D las flechas mueven a la persona y no cambian de diapositiva.
 - **Vista 3D** (Three.js): muros con grosor real (0.20 m exteriores, 0.10 m interiores), losas de 0.25 m y huecos de puertas y ventanas. Girar, zoom, ocultar pisos, corte a 1.2 m y cubierta. Clic en un piso muestra sus acabados.
 - **Recorrido**: «Entrar a la casa» pone la cámara a 1.65 m en la puerta principal. WASD o flechas para caminar (Shift corre), mouse para mirar (clic bloquea el mouse, Esc lo suelta), clic para ver los acabados del espacio. En celular, joystick en pantalla y arrastre para mirar. Choca con muros y muebles grandes; la escalera sube y baja de piso de forma continua, y los botones «Piso 1, 2, 3» llevan al hall de cada piso. Calidad baja, media o alta (sombras y luces).
 - **Cantidades**: concreto, acero, muros, morteros, pinturas y pisos, cada uno con la fórmula de donde sale.
@@ -50,7 +53,7 @@ referencia/           index.html original (la paridad se prueba contra él)
 
 - La franja de escalera mide 2.0 m (x 3.0–5.0): escalera de 1.0 m en el carril izquierdo (dos tramos rectos apilados, 15 peldaños de 0.267 × 0.187 m) y pasillo de 1.0 m en el derecho. La columna izquierda (garaje, estudio, gimnasio, baño principal, vestier, cocina) mide 3.0 m de ancho.
 - No hay ventanas sobre las medianeras (x = 0 y x = 8): el baño principal y el vestier tienen extractor con ducto a la cubierta (`ext:1` en `src/data/casa.js`).
-- Las puertas interiores, corredizas y ventanas que no están en la fachada tienen una ubicación propuesta (`at` en `src/data/casa.js`). Revísalas en las plantas de la fase 3.
+- Las puertas interiores, corredizas y ventanas que no están en la fachada tienen una ubicación propuesta (`at` en `src/data/casa.js`); las plantas las dibujan desde ese mismo dato. Cada puerta interior abre hacia el espacio que no es circulación; la principal abre hacia adentro con la bisagra del lado del pasillo.
 - Los muebles son cajas con la altura de `src/data/muebles.js`.
 
 ## Supuestos del presupuesto

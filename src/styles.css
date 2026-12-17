@@ -55,3 +55,12 @@ select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;b
 .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .field{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
 .range{position:relative;height:16px;background:var(--line);border-radius:8px;margin:28px 0 8px}.range i{position:absolute;top:-6px;width:4px;height:28px;background:var(--brick);border-radius:2px}
+
+/* Fase 3: exportar planos y modo presentación */
+.export{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.export .note{margin:0}
+nav .nav-pres{flex:none;margin-left:auto;font-weight:700;color:var(--brick);border-color:var(--brick)}
+.pres-ui{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;box-shadow:0 4px 16px #0003}
+.pres-ui[hidden]{display:none}.pres-ui span{font-size:14px;color:var(--muted);padding:0 6px;white-space:nowrap}
+body.presentando nav,body.presentando footer,body.presentando header.top:not(.activa),body.presentando main>section:not(.activa){display:none}
+body.presentando main>section.activa{border-top:0;min-height:100vh;padding-bottom:84px}
+body.presentando header.top.activa{min-height:100vh;display:flex;align-items:center}

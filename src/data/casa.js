@@ -10,6 +10,9 @@ export const FH = 2.8, SLAB = 0.25, WH = FH - SLAB;
 /** Acabados de piso por clave. */
 export const FIN = {por:'Porcelanato',lam:'Piso laminado',cau:'Caucho deportivo 15 mm',cer:'Cerámica antideslizante',con:'Concreto con endurecedor',dek:'Deck WPC exterior',rus:'Porcelanato rústico antideslizante'};
 
+/** Corte longitudinal A-A': plano x = 3.7, pasa por la puerta principal, la escalera y su ventana vertical. */
+export const CORTE_AA = { x: 3.7 };
+
 /** Tipos de espacio (definen el color en planta). */
 export const TYPES = {social:'Social y recreación',privado:'Privado y trabajo',serv:'Servicio',bano:'Baños',circ:'Circulación',ext:'Terraza descubierta'};
 

@@ -19,18 +19,20 @@
 </div>
 </div></header>
 <nav aria-label="Secciones"><div class="scroll">
-<a href="#plantas">Plantas</a><a href="#fachada">Fachada</a><a href="#vista-3d">Vista 3D</a><a href="#cantidades">Cantidades</a><a href="#presupuesto">Presupuesto</a><a href="#financiacion">Financiación</a><a href="#supuestos">Supuestos</a>
+<a href="#plantas">Plantas</a><a href="#fachada">Fachada</a><a href="#corte">Corte</a><a href="#vista-3d">Vista 3D</a><a href="#cantidades">Cantidades</a><a href="#presupuesto">Presupuesto</a><a href="#financiacion">Financiación</a><a href="#supuestos">Supuestos</a>
+<button type="button" id="presentar" class="nav-pres">Presentar</button>
 </div></nav>
 
 <main>
 <section id="plantas"><div class="wrap">
 <h2>Plantas amobladas</h2>
-<p class="lead">Escoge un piso y toca cualquier espacio para ver su área, acabados y mobiliario. La fachada principal queda arriba y las medidas están en metros.</p>
+<p class="lead">Escoge un piso y toca cualquier espacio para ver su área, acabados y mobiliario. La fachada principal queda arriba, como se ve desde la calle, y las medidas están en metros. Las puertas muestran su arco de giro y la línea roja marca el corte A-A'.</p>
 <div class="plan">
 <div class="panel">
 <div class="tabs" id="floorTabs"></div>
 <svg id="planSvg" viewBox="-1.1 -1.3 10.2 14.6" role="img" aria-label="Planta del piso seleccionado"></svg>
 <div class="legend" id="legend"></div>
+<div class="export" id="planExport"></div>
 </div>
 <div>
 <div class="panel" id="roomInfo"></div>
@@ -42,7 +44,13 @@
 <section id="fachada"><div class="wrap">
 <h2>Fachada principal</h2>
 <p class="lead">El primer piso va en ladrillo a la vista y los pisos 2 y 3 en pañete blanco. La ventana vertical de la escalera sube por dos niveles y el gimnasio tiene un ventanal casi de piso a techo.</p>
-<div class="panel"><svg id="facSvg" viewBox="-2.6 -10.6 14.4 12.4" style="width:100%;height:auto;max-height:70vh;display:block" role="img" aria-label="Alzado de la fachada frontal"></svg></div>
+<div class="panel"><svg id="facSvg" viewBox="-2.6 -10.6 16.4 12.4" style="width:100%;height:auto;max-height:70vh;display:block" role="img" aria-label="Alzado de la fachada frontal"></svg><div class="export" id="facExport"></div></div>
+</div></section>
+
+<section id="corte"><div class="wrap">
+<h2>Corte longitudinal A-A'</h2>
+<p class="lead" id="corteNota"></p>
+<div class="panel"><svg id="corteSvg" style="width:100%;height:auto;max-height:75vh;display:block" role="img" aria-label="Corte longitudinal A-A' de la casa"></svg><div class="export" id="corteExport"></div></div>
 </div></section>
 
 <section id="vista-3d"><div class="wrap">
@@ -135,6 +143,7 @@
 </div>
 </div></section>
 </main>
+<div class="pres-ui" id="presUI" hidden><button type="button" id="presPrev" aria-label="Diapositiva anterior">←</button><span id="presCont" aria-live="polite"></span><button type="button" id="presNext" aria-label="Diapositiva siguiente">→</button><button type="button" id="presSalir">Salir</button></div>
 <footer class="wrap" style="padding:28px 20px 48px"><p class="note">Casa Home Lab · Hurtado Systems · Precios en pesos colombianos de diciembre de 2026, aproximados.</p></footer>
 <script type="module" src="/src/main.js"></script>
 </body>

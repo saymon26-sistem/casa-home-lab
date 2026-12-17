@@ -1,6 +1,7 @@
 /* Alzado de la fachada frontal en SVG, a partir de las aberturas con posición en fachada (fx). */
 import { FH } from '../data/casa.js';
 import { $ } from './formato.js';
+import { botonesExportar } from './exportar.js';
 
 export function initFachada({OP}){
 let s=`<defs><pattern id="brk" width=".5" height=".14" patternUnits="userSpaceOnUse"><rect width=".5" height=".14" fill="var(--social)"/><path d="M0 .07H.5M0 .14H.5M.25 0V.07M0 .07V.14M.5 .07V.14" stroke="var(--brick)" stroke-width=".012" fill="none"/></pattern></defs>`;
@@ -18,4 +19,5 @@ for(const [y,t] of lab)s+=`<line x1="8" y1="${y}" x2="8.5" y2="${y}" stroke="var
 const ve=OP.find(o=>o.k==='win'&&o.h>4&&o.fx!==undefined);
 if(ve)s+=`<line x1="${ve.fx+ve.w}" y1="-4.6" x2="8" y2="-4.6" stroke="var(--muted)" stroke-width=".02" stroke-dasharray=".08 .06"/>`;
 $('facSvg').innerHTML=s;
+botonesExportar($('facExport'),$('facSvg'),()=>({titulo:'Fachada principal',archivo:'fachada-principal'}));
 }
