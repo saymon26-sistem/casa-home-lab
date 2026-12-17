@@ -64,3 +64,6 @@ nav .nav-pres{flex:none;margin-left:auto;font-weight:700;color:var(--brick);bord
 body.presentando nav,body.presentando footer,body.presentando header.top:not(.activa),body.presentando main>section:not(.activa){display:none}
 body.presentando main>section.activa{border-top:0;min-height:100vh;padding-bottom:84px}
 body.presentando header.top.activa{min-height:100vh;display:flex;align-items:center}
+/* Fase 4: escenarios de acabados */
+.field.esc-sel{grid-template-columns:auto 150px;margin:0}
+#escTable tr.sel td{background:var(--social)}

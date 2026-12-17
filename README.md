@@ -47,6 +47,7 @@ referencia/           index.html original (la paridad se prueba contra él)
 - **Recorrido**: «Entrar a la casa» pone la cámara a 1.65 m en la puerta principal. WASD o flechas para caminar (Shift corre), mouse para mirar (clic bloquea el mouse, Esc lo suelta), clic para ver los acabados del espacio. En celular, joystick en pantalla y arrastre para mirar. Choca con muros y muebles grandes; la escalera sube y baja de piso de forma continua, y los botones «Piso 1, 2, 3» llevan al hall de cada piso. Calidad baja, media o alta (sombras y luces).
 - **Cantidades**: concreto, acero, muros, morteros, pinturas y pisos, cada uno con la fórmula de donde sale.
 - **Presupuesto**: precios editables (se guardan en el navegador), mano de obra por capítulo y AIU.
+- **Escenarios de acabados**: básico, medio y premium. El selector del presupuesto cambia los precios de pisos, carpintería y aparatos; la tabla compara el costo de esos capítulos, el total y el costo por m² de los tres (básico ≈ $406.9 M, medio ≈ $450.5 M, premium ≈ $566.5 M con los valores por defecto). Los precios de básico y premium son supuestos (`ESCENARIOS` en `src/data/precios.js`).
 - **Financiación**: cuota fija mensual con tasa efectiva anual, cuota inicial y plazo editables.
 
 ## Supuestos del modelo 3D

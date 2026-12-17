@@ -61,10 +61,27 @@ export const ITEM_DEFS = [
 ['apa','lav','Lavadero','und',()=>1,450000,'s'],
 ['apa','asa','Asador BBQ en ladrillo','und',()=>1,2500000,'s']];
 
+/**
+ * Escenarios de acabados. Solo cambian los precios de pisos, carpintería y aparatos (CAPS_ESCENARIO).
+ * «Medio» son los precios de referencia de ITEM_DEFS; un ítem que un escenario no nombra usa ese precio.
+ * Todos los precios de básico y premium son supuestos de mercado (COP, diciembre de 2026).
+ */
+export const CAPS_ESCENARIO = ['pis','car','apa'];
+export const ESCENARIOS = [
+{id:'basico',n:'Básico',d:'Porcelanato y cerámica nacionales de formato pequeño, laminado económico, ventanería de aluminio sencilla, puertas entamboradas y aparatos de línea económica.',
+ precios:{por:42000,lam:38000,cau:70000,cer:30000,rus:40000,dek:120000,enc:30000,peg:7000,
+  ven:280000,cor:340000,pri:900000,pin2:380000,gar:4500000,esp:120000,clo:550000,bar:480000,
+  ban:900000,coc:6000000,cal:900000,lav:300000,asa:1800000}},
+{id:'medio',n:'Medio',d:'Los precios de referencia del presupuesto: porcelanato de formato medio, laminado de 8 mm, aluminio con vidrio de 5 mm, puertas en madera y aparatos de gama media.',precios:{}},
+{id:'premium',n:'Premium',d:'Porcelanato de gran formato, madera de ingeniería, deck de alta gama, perfilería de aluminio con vidrio laminado, puertas en madera maciza, cocina con cuarzo y grifería de diseño.',
+ precios:{por:120000,lam:110000,cau:140000,cer:70000,rus:90000,dek:260000,enc:85000,peg:14000,
+  ven:620000,cor:750000,pri:4500000,pin2:1300000,gar:11000000,esp:240000,clo:1800000,bar:1100000,
+  ban:3800000,coc:22000000,cal:2600000,lav:900000,asa:5000000}}];
+
 /** Costos indirectos por defecto (%): diseños, administración, imprevistos, utilidad, IVA sobre utilidad. */
 export const IND0 = {dis:4,a:10,i:4,u:5,iva:19};
 
 /** Financiación por defecto: lote (COP), cuota inicial (%), tasa E.A. (%), plazo (años). */
 export const FIN0 = {lote:0,ini:30,tasa:12.5,anos:20};
 
-export const SUPUESTOS = ['Altura de piso a piso de 2.80 m, losa aligerada de 25 cm y muros con 2.55 m de altura libre.','Sistema de pórticos en concreto con 12 columnas de 30 × 30 cm y muros divisorios en bloque No. 4.','Fachada del piso 1 en ladrillo tolete a la vista; el resto, pañetado y pintado.','No se abren ventanas sobre las medianeras (x = 0 y x = 8): el baño principal y el vestier ventilan con extractor mecánico y ducto a la cubierta.','Cantidades calculadas desde las plantas con malla de 0.5 m; incluyen desperdicio del 5 % en materiales.','La mano de obra y el equipo se suman como porcentaje de los materiales de cada capítulo. En carpintería, instalaciones y preliminares el precio unitario ya la incluye.','No incluye el valor del lote, salvo que lo escribas en la sección de financiación.','Es una estimación académica: un presupuesto real requiere diseño estructural (NSR-10), cotizaciones y análisis de precios unitarios.'];
+export const SUPUESTOS = ['Altura de piso a piso de 2.80 m, losa aligerada de 25 cm y muros con 2.55 m de altura libre.','Sistema de pórticos en concreto con 12 columnas de 30 × 30 cm y muros divisorios en bloque No. 4.','Fachada del piso 1 en ladrillo tolete a la vista; el resto, pañetado y pintado.','Los escenarios de acabados básico y premium cambian solo pisos, carpintería y aparatos; sus precios son supuestos. El medio usa los precios de referencia.','No se abren ventanas sobre las medianeras (x = 0 y x = 8): el baño principal y el vestier ventilan con extractor mecánico y ducto a la cubierta.','Cantidades calculadas desde las plantas con malla de 0.5 m; incluyen desperdicio del 5 % en materiales.','La mano de obra y el equipo se suman como porcentaje de los materiales de cada capítulo. En carpintería, instalaciones y preliminares el precio unitario ya la incluye.','No incluye el valor del lote, salvo que lo escribas en la sección de financiación.','Es una estimación académica: un presupuesto real requiere diseño estructural (NSR-10), cotizaciones y análisis de precios unitarios.'];
