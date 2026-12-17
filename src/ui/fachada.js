@@ -15,6 +15,7 @@ for(const [z,l] of [[0,'N ±0.00'],[2.8,'N +2.80'],[5.6,'N +5.60'],[8.4,'N +8.40
 s+=`<line x1="0" y1=".6" x2="8" y2=".6" stroke="var(--muted)" stroke-width=".02"/><text x="4" y="1.05" font-size=".3" text-anchor="middle" fill="var(--muted)">8.00 m</text>`;
 const lab=[[-9.0,'Parapeto del rooftop'],[-7.2,'Pañete blanco'],[-4.6,'Ventana vertical de la escalera'],[-1.4,'Ladrillo tolete a la vista']];
 for(const [y,t] of lab)s+=`<line x1="8" y1="${y}" x2="8.5" y2="${y}" stroke="var(--muted)" stroke-width=".02" stroke-dasharray=".08 .06"/><text x="8.6" y="${y+0.1}" font-size=".3" fill="var(--ink)">${t}</text>`;
-s+=`<line x1="4.6" y1="-4.6" x2="8" y2="-4.6" stroke="var(--muted)" stroke-width=".02" stroke-dasharray=".08 .06"/>`;
+const ve=OP.find(o=>o.k==='win'&&o.h>4&&o.fx!==undefined);
+if(ve)s+=`<line x1="${ve.fx+ve.w}" y1="-4.6" x2="8" y2="-4.6" stroke="var(--muted)" stroke-width=".02" stroke-dasharray=".08 .06"/>`;
 $('facSvg').innerHTML=s;
 }

@@ -3,13 +3,16 @@ import { describe, it, expect } from 'vitest';
 import { crearModelo } from '../src/calc/modelo.js';
 import { ubicaciones, segmentos, construirCasa, alturaSuelo, escalera, restarRect, espacioEn, ESPESOR } from '../src/calc/geometria3d.js';
 import { crearRecorrido, puntosLlegada } from '../src/calc/recorrido.js';
-import { FH } from '../src/data/casa.js';
+import { FH, ESCALERA as E } from '../src/data/casa.js';
 import { MUEBLES } from '../src/data/muebles.js';
 
 const M = crearModelo();
 const casa = construirCasa(M);
 const R = crearRecorrido(casa.colision, casa.esc);
 const PUNTOS = puntosLlegada(M);
+const XE = (E.x0 + E.xm) / 2;   // centro del carril de la escalera
+const XP = (E.xm + E.x1) / 2;   // centro del pasillo
+const HUECO = (E.xm - E.x0) * (E.y1 - E.y0);
 
 describe('aberturas', () => {
   it('cada abertura tiene tantas ubicaciones como unidades', () => {
@@ -41,8 +44,8 @@ describe('geometría', () => {
   });
   it('las losas de los pisos 2 y 3 tienen el vacío de la escalera', () => {
     const area = g => casa.cajas.filter(c => c.grupo === g).reduce((t, c) => t + (c.x1 - c.x0) * (c.y1 - c.y0), 0);
-    expect(area('losa2')).toBeCloseTo(96 - 3, 6);   // 96 m² del piso 2 menos el carril de 0.75 × 4 m
-    expect(area('losa3')).toBeCloseTo(82.5 - 3, 6); // piso 3: sin el vacío sobre la terraza ni el del tramo 2
+    expect(area('losa2')).toBeCloseTo(96 - HUECO, 6);   // 96 m² del piso 2 menos el carril de 1.0 × 4 m
+    expect(area('losa3')).toBeCloseTo(82.5 - HUECO, 6); // piso 3: sin el vacío sobre la terraza ni el del tramo 2
   });
   it('todo mueble tiene altura en la tabla', () => {
     for (const r of M.ROOMS) for (const f of r.fu || []) expect(MUEBLES[f[4]], `${r.id}: ${f[4]}`).toBeDefined();
@@ -55,37 +58,37 @@ describe('geometría', () => {
 describe('escalera', () => {
   const esc = escalera();
   it('el tramo 1 sube del piso 1 al 2 y el tramo 2 del 2 al 3', () => {
-    let p = R.mover({ x: 3.875, y: 0.5, z: 0 }, 0, 5);
+    let p = R.mover({ x: XE, y: 0.5, z: 0 }, 0, 5);
     expect(p.y).toBeGreaterThan(5);
     expect(p.z).toBe(FH);
     // Por el pasillo del carril derecho hasta el descanso del frente y a subir otra vez.
-    p = R.mover({ ...p, x: 4.65 }, 0, -5);
+    p = R.mover({ ...p, x: XP }, 0, -5);
     expect(p.y).toBeLessThan(1);
     expect(p.z).toBe(FH);
-    p = R.mover({ ...p, x: 3.875 }, 0, 5);
+    p = R.mover({ ...p, x: XE }, 0, 5);
     expect(p.y).toBeGreaterThan(5);
     expect(p.z).toBe(2 * FH);
   });
   it('se baja por el mismo camino', () => {
-    let p = R.mover({ x: 3.875, y: 5.5, z: 2 * FH }, 0, -5);
+    let p = R.mover({ x: XE, y: 5.5, z: 2 * FH }, 0, -5);
     expect(p.z).toBe(FH);
-    p = R.mover({ x: 3.875, y: 5.5, z: FH }, 0, -5);
+    p = R.mover({ x: XE, y: 5.5, z: FH }, 0, -5);
     expect(p.z).toBe(0);
   });
   it('la altura cambia de forma continua y escoge el tramo correcto', () => {
-    expect(alturaSuelo(3.8, 3, 1.3, esc)).toBeCloseTo(FH / 2, 9);
-    expect(alturaSuelo(3.8, 3, FH + 1.3, esc)).toBeCloseTo(FH * 1.5, 9);
-    expect(alturaSuelo(3.8, 4.95, FH, esc)).toBeCloseTo(FH * 0.9875, 9);  // desde el hall 2 se baja
-    expect(alturaSuelo(3.8, 1.05, FH, esc)).toBeCloseTo(FH * 1.0125, 9);  // desde el descanso se sube
+    expect(alturaSuelo(XE, 3, 1.3, esc)).toBeCloseTo(FH / 2, 9);
+    expect(alturaSuelo(XE, 3, FH + 1.3, esc)).toBeCloseTo(FH * 1.5, 9);
+    expect(alturaSuelo(XE, 4.95, FH, esc)).toBeCloseTo(FH * 0.9875, 9);  // desde el hall 2 se baja
+    expect(alturaSuelo(XE, 1.05, FH, esc)).toBeCloseTo(FH * 1.0125, 9);  // desde el descanso se sube
   });
   it('no se cae por el vacío ni se mete bajo el tramo', () => {
     // Piso 2 y 3: del pasillo hacia el tramo, baranda.
-    expect(R.mover({ x: 4.65, y: 3, z: FH }, -1, 0).x).toBeGreaterThan(4.25);
-    expect(R.mover({ x: 4.65, y: 3, z: 2 * FH }, -1, 0).x).toBeGreaterThan(4.25);
+    expect(R.mover({ x: XP, y: 3, z: FH }, -1, 0).x).toBeGreaterThan(E.xm);
+    expect(R.mover({ x: XP, y: 3, z: 2 * FH }, -1, 0).x).toBeGreaterThan(E.xm);
     // Piso 3: del descanso hacia el vacío, baranda.
-    expect(R.mover({ x: 3.875, y: 0.5, z: 2 * FH }, 0, 1).y).toBeLessThan(1);
+    expect(R.mover({ x: XE, y: 0.5, z: 2 * FH }, 0, 1).y).toBeLessThan(1);
     // Piso 1: desde el comedor hacia el final alto del tramo 1, bloqueado.
-    expect(R.mover({ x: 3.875, y: 5.5, z: 0 }, 0, -1).y).toBeGreaterThan(5);
+    expect(R.mover({ x: XE, y: 5.5, z: 0 }, 0, -1).y).toBeGreaterThan(5);
   });
 });
 

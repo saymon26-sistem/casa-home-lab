@@ -16,16 +16,27 @@ function cargarOriginal() {
   return ctx.window.__casa;
 }
 
-describe.skipIf(!existsSync(ORIGINAL))('paridad con index.html original', () => {
+/*
+ * La geometría cambió a propósito (franja de escalera de 2.0 m, extractores), así que la paridad
+ * se comprueba sobre las FÓRMULAS: nuestro código corre con los datos del original (F, OP) y
+ * debe dar lo mismo que el código original. Lo único nuevo es el ítem de extractores, que con
+ * los datos originales vale 0.
+ */
+describe.skipIf(!existsSync(ORIGINAL))('paridad de fórmulas con index.html original', () => {
   const O = cargarOriginal();
-  const M = crearModelo();
   const plain = v => JSON.parse(JSON.stringify(v));
+  const M = crearModelo({ F: plain(O.F), OP: plain(O.OP) });
+  const sinNuevos = ({ extractores, ...q }) => q;
 
   it('mismos muros', () => expect(plain(M.WALLS)).toEqual(plain(O.WALLS)));
-  it('mismas cantidades (exactas)', () => expect(plain(M.Q)).toEqual(plain(O.Q)));
-  it('mismos ítems y cantidades', () => {
-    const strip = its => its.map(({ cap, id, n, u, q, p0, src }) => ({ cap, id, n, u, q, p0, src }));
+  it('mismas cantidades (exactas)', () => {
+    expect(M.Q.extractores).toBe(0);
+    expect(sinNuevos(plain(M.Q))).toEqual(plain(O.Q));
+  });
+  it('mismos ítems y cantidades (más el de extractores en 0)', () => {
+    const strip = its => its.filter(i => i.id !== 'xtr').map(({ cap, id, n, u, q, p0, src }) => ({ cap, id, n, u, q, p0, src }));
     expect(strip(M.ITEMS)).toEqual(strip(plain(O.ITEMS)));
+    expect(M.ITEMS.find(i => i.id === 'xtr').q).toBe(0);
   });
   it('mismo presupuesto y crédito', () => {
     const P0 = Object.fromEntries(O.ITEMS.map(i => [i.id, i.p0]));
@@ -33,11 +44,8 @@ describe.skipIf(!existsSync(ORIGINAL))('paridad con index.html original', () => 
     const bo = O.budget(P0, M0, O.IND0), bn = M.budget(M.P0, M.M0, M.IND0);
     expect(bn.total).toBe(bo.total);
     expect(bn.m2).toBe(bo.m2);
-    expect(plain(bn.caps)).toEqual(plain(bo.caps));
+    const tot = caps => caps.map(({ id, mat, m, tot }) => ({ id, mat, m, tot }));
+    expect(tot(plain(bn.caps))).toEqual(tot(plain(bo.caps)));
     expect(M.credit(bn.total, M.FIN0)).toEqual(plain(O.credit(bo.total, O.FIN0)));
-  });
-  it('mismos espacios (sin contar el tipo de mueble agregado para el 3D)', () => {
-    const norm = rs => rs.map(r => ({ ...r, fu: (r.fu || []).map(a => a.slice(0, 4)) }));
-    expect(norm(plain(M.ROOMS))).toEqual(norm(plain(O.ROOMS)));
   });
 });

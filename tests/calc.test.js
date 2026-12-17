@@ -16,10 +16,10 @@ describe('cantidades de obra', () => {
   });
   it('84.6 m³ de concreto', () => expect(Q.vConc).toBeCloseTo(84.552, 6));
   it('unos 7.532 kg de acero', () => expect(Math.ceil(Q.acero)).toBe(7532));
-  it('unos 6.975 bloques', () => expect(Q.bloques).toBeCloseTo(6975.045, 6));
+  it('unos 6.937 bloques', () => expect(Q.bloques).toBeCloseTo(6937.00875, 6));
   it('longitudes de muro', () => {
     expect(Q.Lext).toBe(114);
-    expect(Q.Lint).toBe(70);
+    expect(Q.Lint).toBe(68.5);
     expect(Q.Lpar).toBe(52.5);
   });
   it('el área de pisos coincide con la suma de los espacios', () => {
@@ -52,13 +52,13 @@ describe('muros', () => {
 });
 
 describe('presupuesto y crédito', () => {
-  it('costo directo de $363.6 M', () => expect(B.cd).toBeCloseTo(363564954, 2));
-  it('costo total cercano a $450.6 M', () => {
-    expect(B.total).toBeCloseTo(450638760.483, 2);
-    expect(B.total / 1e6).toBeCloseTo(450.6, 1);
+  it('costo directo de $363.5 M', () => expect(B.cd).toBeCloseTo(363461856, 2));
+  it('costo total cercano a $450.5 M', () => {
+    expect(B.total).toBeCloseTo(450510970.512, 2);
+    expect(B.total / 1e6).toBeCloseTo(450.5, 1);
   });
-  it('costo por m² ≈ $1.83 M', () => expect(B.m2).toBeCloseTo(1831864.88, 1));
-  it('cuota mensual ≈ $3.44 M (30 % inicial, 12.5 % E.A., 20 años)', () => expect(Cr.c).toBeCloseTo(3437410.71, 1));
+  it('costo por m² ≈ $1.83 M', () => expect(B.m2).toBeCloseTo(1831345.41, 1));
+  it('cuota mensual ≈ $3.44 M (30 % inicial, 12.5 % E.A., 20 años)', () => expect(Cr.c).toBeCloseTo(3436435.95, 1));
   it('el AIU se calcula sobre el costo directo y el IVA sobre la utilidad', () => {
     expect(B.A).toBeCloseTo(B.cd * 0.10, 6);
     expect(B.IVA).toBeCloseTo(B.U * 0.19, 6);

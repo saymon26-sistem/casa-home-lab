@@ -14,7 +14,7 @@ function quads(){const Qs=[];const cut=$('vcut').checked;
 Qs.push({p:[[-2,-3,-0.02],[10,-3,-0.02],[10,15,-0.02],[-2,15,-0.02]],c:PAL.bg,f:0.97,flat:1});
 for(const fl of F){if(!$('v'+fl.n).checked)continue;const z=(fl.n-1)*FH;
 for(const r of fl.rooms)Qs.push({p:[[r.x,r.y,z],[r.x+r.w,r.y,z],[r.x+r.w,r.y+r.h,z],[r.x,r.y+r.h,z]],c:PAL[r.t],f:1});
-for(const w of WALLS[fl.n]){const h=w.k==='par'?1:(cut?1.2:(w.k==='ext'?FH:WH));const brick=fl.n===1&&w.k==='ext'&&(w.y1===0&&w.y2===0||w.y1===12&&w.y2===12&&w.x1>=3.5);
+for(const w of WALLS[fl.n]){const h=w.k==='par'?1:(cut?1.2:(w.k==='ext'?FH:WH));const brick=fl.n===1&&w.k==='ext'&&(w.y1===0&&w.y2===0||w.y1===12&&w.y2===12&&w.x1>=3);
 const c=w.k==='ext'?(brick?PAL.brick:PAL.panel):w.k==='int'?PAL.serv:PAL.ext;
 const nx=w.y1===w.y2?0:1,ny=w.y1===w.y2?1:0;const lf=0.72+0.28*Math.abs(nx*0.55+ny*0.83);
 Qs.push({p:[[w.x1,w.y1,z],[w.x2,w.y2,z],[w.x2,w.y2,z+h],[w.x1,w.y1,z+h]],c,f:lf,wall:1,fr:(w.y1===0&&w.y2===0)?fl.n:0})}

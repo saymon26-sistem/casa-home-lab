@@ -32,10 +32,11 @@ const mPan=Apan*0.02,mort=mPega+mPan;
 const pis={};ROOMS.forEach(r=>{pis[r.p]=(pis[r.p]||0)+area(r)});
 const banos=ROOMS.filter(r=>r.t==='bano');const Aench=banos.reduce((t,r)=>t+2*(r.w+r.h)*1.8,0)+4;
 const Apisos=Object.values(pis).reduce((a,b)=>a+b,0);
-const Aimp=losas.cub+15+13.5;
+const Aimp=losas.cub+Aext2; // cubierta + terraza y rooftop descubiertos (15 + 13.5 en el original)
+const extractores=ROOMS.filter(r=>r.ext).length;
 const Awin=OP.filter(o=>o.k==='win').reduce((t,o)=>t+o.w*o.h*o.n,0),Aslide=OP.filter(o=>o.k==='slide').reduce((t,o)=>t+o.w*o.h*o.n,0);
 const Aint_paint=Apan_int+Acov;
 return {Lext,Lint,Lpar,Aext,Aint,Apar,Alad,Ablo,Acov,Aext2,cov,Ls,vCim,vCol,vLos,vEsc,vCon,vConc,acero,alambre:acero/50,
 exc:vCim*1.6,bloques:Ablo*15*1.05,ladrillos:Alad*57*1.05,mPega,mPan,mort,cemento:mort*7.5*1.05,arena:mort*1.1*1.05,
-Apan_int,Apan_ext,Aint_paint,galInt:Aint_paint/17.5,galExt:Apan_ext/15,pis,Aench,Apisos,Aimp,Awin,Aslide,espejo:7*2.2};
+Apan_int,Apan_ext,Aint_paint,galInt:Aint_paint/17.5,galExt:Apan_ext/15,pis,Aench,Apisos,Aimp,Awin,Aslide,espejo:7*2.2,extractores};
 }

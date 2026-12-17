@@ -54,6 +54,7 @@ export const ITEM_DEFS = [
 ['ins','tab','Tablero eléctrico y acometidas','gl',()=>1,5500000,'s'],
 ['ins','dat','Puntos de red Cat 6','und',()=>16,130000,'s'],
 ['ins','rak','Rack 12U, patch panel y switch','und',()=>1,2400000,'s'],
+['ins','xtr','Extractor de baño con ducto a cubierta (baños sin ventana)','und',Q=>Q.extractores,380000,'s'],
 ['apa','ban','Baño completo (sanitario, lavamanos, ducha, grifería)','und',()=>4,1500000,'s'],
 ['apa','coc','Cocina integral con mesón','und',()=>1,10000000,'s'],
 ['apa','cal','Calentador de paso a gas','und',()=>1,1400000,'s'],
@@ -66,4 +67,4 @@ export const IND0 = {dis:4,a:10,i:4,u:5,iva:19};
 /** Financiación por defecto: lote (COP), cuota inicial (%), tasa E.A. (%), plazo (años). */
 export const FIN0 = {lote:0,ini:30,tasa:12.5,anos:20};
 
-export const SUPUESTOS = ['Altura de piso a piso de 2.80 m, losa aligerada de 25 cm y muros con 2.55 m de altura libre.','Sistema de pórticos en concreto con 12 columnas de 30 × 30 cm y muros divisorios en bloque No. 4.','Fachada del piso 1 en ladrillo tolete a la vista; el resto, pañetado y pintado.','Cantidades calculadas desde las plantas con malla de 0.5 m; incluyen desperdicio del 5 % en materiales.','La mano de obra y el equipo se suman como porcentaje de los materiales de cada capítulo. En carpintería, instalaciones y preliminares el precio unitario ya la incluye.','No incluye el valor del lote, salvo que lo escribas en la sección de financiación.','Es una estimación académica: un presupuesto real requiere diseño estructural (NSR-10), cotizaciones y análisis de precios unitarios.'];
+export const SUPUESTOS = ['Altura de piso a piso de 2.80 m, losa aligerada de 25 cm y muros con 2.55 m de altura libre.','Sistema de pórticos en concreto con 12 columnas de 30 × 30 cm y muros divisorios en bloque No. 4.','Fachada del piso 1 en ladrillo tolete a la vista; el resto, pañetado y pintado.','No se abren ventanas sobre las medianeras (x = 0 y x = 8): el baño principal y el vestier ventilan con extractor mecánico y ducto a la cubierta.','Cantidades calculadas desde las plantas con malla de 0.5 m; incluyen desperdicio del 5 % en materiales.','La mano de obra y el equipo se suman como porcentaje de los materiales de cada capítulo. En carpintería, instalaciones y preliminares el precio unitario ya la incluye.','No incluye el valor del lote, salvo que lo escribas en la sección de financiación.','Es una estimación académica: un presupuesto real requiere diseño estructural (NSR-10), cotizaciones y análisis de precios unitarios.'];

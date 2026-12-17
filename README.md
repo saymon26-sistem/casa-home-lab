@@ -48,7 +48,8 @@ referencia/           index.html original (la paridad se prueba contra él)
 
 ## Supuestos del modelo 3D
 
-- La escalera tiene dos tramos rectos de 0.75 m de ancho apilados en el carril izquierdo de la caja de escalera (15 peldaños de 0.267 × 0.187 m). El carril derecho es el pasillo entre el descanso del frente y el hall. Las plantas todavía la dibujan a todo el ancho.
+- La franja de escalera mide 2.0 m (x 3.0–5.0): escalera de 1.0 m en el carril izquierdo (dos tramos rectos apilados, 15 peldaños de 0.267 × 0.187 m) y pasillo de 1.0 m en el derecho. La columna izquierda (garaje, estudio, gimnasio, baño principal, vestier, cocina) mide 3.0 m de ancho.
+- No hay ventanas sobre las medianeras (x = 0 y x = 8): el baño principal y el vestier tienen extractor con ducto a la cubierta (`ext:1` en `src/data/casa.js`).
 - Las puertas interiores, corredizas y ventanas que no están en la fachada tienen una ubicación propuesta (`at` en `src/data/casa.js`). Revísalas en las plantas de la fase 3.
 - Los muebles son cajas con la altura de `src/data/muebles.js`.
 
@@ -61,4 +62,4 @@ referencia/           index.html original (la paridad se prueba contra él)
 - Cada precio dice si es «fuente 2026» (Construdata / OneEstimate / vivienda.com.co) o «supuesto».
 - Es una estimación académica: un presupuesto real requiere diseño estructural (NSR-10) y cotizaciones.
 
-Cifras de referencia con los valores por defecto: 246 m² cubiertos, 84.6 m³ de concreto, unos 7.532 kg de acero, unos 6.975 bloques y un costo total de $450.6 M.
+Cifras de referencia con los valores por defecto: 246 m² cubiertos, 84.6 m³ de concreto, unos 7.532 kg de acero, unos 6.937 bloques y un costo total de $450.5 M.
