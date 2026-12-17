@@ -16,8 +16,8 @@ export const TAM = { w: ANCHO * M_PX + 2 * MARGEN, h: FONDO * M_PX + 2 * MARGEN 
 
 export function crearMinimapa(canvas, M) {
   const dpr = Math.min(2, devicePixelRatio || 1);
+  // El tamaño en pantalla lo da el CSS (.minimapa: más pequeño en celular); aquí solo la resolución.
   canvas.width = TAM.w * dpr; canvas.height = TAM.h * dpr;
-  canvas.style.width = TAM.w + 'px'; canvas.style.height = TAM.h + 'px';
   const ctx = canvas.getContext('2d');
   const segs = segmentos(M.WALLS);
   const fondos = {};
