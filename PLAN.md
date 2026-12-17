@@ -16,7 +16,7 @@ El punto de partida es `index.html`: un solo archivo, sin dependencias, que ya f
 - **Vite + JavaScript (módulos ES)**: `npm run dev` para desarrollar y `npm run build` para generar `dist/`, que debe abrir sin internet. Usa `base: './'`; si hace falta, `vite-plugin-singlefile` para que todo quede en un solo HTML.
 - **Three.js** (instalado por npm) para el 3D, con `OrbitControls` y `PointerLockControls`.
 - Estructura sugerida: `src/data/casa.js` (geometría, precios), `src/calc/` (muros, cantidades, presupuesto, cronograma, crédito, con funciones puras), `src/ui/` (plantas, fachada, corte, presupuesto) y `src/three/` (escena, recorrido).
-- **Pruebas con Vitest** para `src/calc/`: las cifras actuales sirven de referencia (246 m² cubiertos, 84.6 m³ de concreto, unos 7.532 kg de acero, unos 6.975 bloques y un costo total cercano a $450.6 M con los valores por defecto).
+- **Pruebas con Vitest** para `src/calc/`: las cifras actuales sirven de referencia (246 m² cubiertos, 84.6 m³ de concreto, unos 7.532 kg de acero, unos 6.975 bloques y un costo total cercano a $450.6 M con los valores por defecto). Tras la corrección del diseño (franja de escalera de 2.0 m) las cifras vigentes están en `tests/calc.test.js`.
 
 ## Fase 1: Migrar sin romper nada
 
@@ -43,19 +43,28 @@ El punto de partida es `index.html`: un solo archivo, sin dependencias, que ya f
 3. Exportar cada plano a SVG o PNG con su rótulo (nombre, escala 1:50, autor y fecha).
 4. **Modo presentación:** pantalla completa que recorre las secciones como diapositivas, con las flechas del teclado.
 
-## Fase 4: Software y nube
+## Fase 4 – Entrega (viernes)
 
-1. **Editor de distribución:** arrastrar los bordes de los espacios (con ajuste a la malla de 0.5 m) y que muros, cantidades, presupuesto y 3D se recalculen en vivo. Con deshacer y rehacer, y validando que los espacios no se superpongan.
-2. **Escenarios de acabados:** básico, medio y premium. Cada uno cambia los precios de pisos, carpintería y aparatos. Mostrar una tabla que los compare lado a lado.
-3. **Nube (opcional y con modo local):** guardar proyectos y escenarios en MongoDB Atlas, con una API pequeña en Node/Express (o Firebase si es más simple), con login. Si no hay conexión, se guarda en IndexedDB y se sincroniza después.
-4. **Exportar el presupuesto** a Excel (SheetJS) y a PDF (con la impresión del navegador y una hoja de estilos de impresión), con portada.
+Las fases 1, 2 y 3 están hechas. Esta fase tiene solo estos puntos, en este orden. Después de cada uno: `npm test`, `npm run build` y un commit.
 
-## Fase 5: Parte económica (en este orden)
+0. **Correcciones.**
+   - La puerta del baño principal abre desde la habitación principal y no desde el hall (aberturas, plantas y 3D; verificar con el BFS del recorrido).
+   - En el corte A-A', mover la etiqueta «Esc.» para que no tape los peldaños.
+   - En la planta del piso 2, mover la etiqueta «Hall» para que no quede sobre la línea A-A'.
+1. **Escenarios de acabados** básico, medio y premium. Cada uno cambia los precios de pisos, carpintería y aparatos. Selector en el presupuesto y tabla comparativa de costo total y costo por m².
+2. **Exportar el presupuesto** a Excel (SheetJS instalado con npm) y a PDF (hoja de estilos de impresión), con portada: proyecto, autor, fecha y escenario.
+3. **Cronograma de obra** por capítulos en un diagrama de Gantt, con duraciones calculadas a partir de las cantidades y rendimientos típicos, y flujo de caja mensual y acumulado. Se incluye como sección en el modo Presentar.
 
-1. **Escenarios de acabados**: ya están en la fase 4.
-2. **Cronograma de obra y flujo de caja.** Un diagrama de Gantt por capítulos, con duraciones calculadas a partir de las cantidades y rendimientos típicos (por ejemplo, m² de muro por día por cuadrilla), y una gráfica de cuánta plata se necesita cada mes y en total acumulado.
-3. **Mano de obra por jornales.** Cuadrilla de oficial y ayudante con el salario mínimo de 2026 y el factor prestacional, editables. Calcular los días por capítulo con los rendimientos y mostrarlo como alternativa al porcentaje actual, para comparar.
-4. **Opcional:** valorización (costo de construir frente a precio por m² de venta en Suba, que el usuario escribe) y retorno de los paneles solares. Solo si queda tiempo; dependen de datos que Simon tendría que conseguir.
+Todo debe seguir funcionando sin internet.
+
+## Después de la entrega (NO se hace ahora)
+
+Ideas para retomar después del viernes. No se empiezan hasta que Simon lo pida.
+
+- **Editor de distribución:** arrastrar los bordes de los espacios (con ajuste a la malla de 0.5 m) y que muros, cantidades, presupuesto y 3D se recalculen en vivo, con deshacer y rehacer y validando que los espacios no se superpongan.
+- **Nube (con modo local):** guardar proyectos y escenarios en MongoDB Atlas con una API pequeña en Node/Express (o Firebase si es más simple), con login. Sin conexión, se guarda en IndexedDB y se sincroniza después.
+- **Mano de obra por jornales:** cuadrilla de oficial y ayudante con el salario mínimo de 2026 y el factor prestacional, editables; días por capítulo con los rendimientos, como alternativa al porcentaje actual.
+- **Opcionales:** valorización (costo de construir frente a precio por m² de venta en Suba, que el usuario escribe) y retorno de los paneles solares. Dependen de datos que Simon tendría que conseguir.
 
 ## Criterios de terminado
 
