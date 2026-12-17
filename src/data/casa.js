@@ -41,7 +41,7 @@ export const F = [
 {id:'banoP',n:'Baño principal',sn:'Baño ppal.',t:'bano',x:0,y:5,w:3,h:2,ext:1,p:'cer',m:'Porcelanato tipo concreto, ducha en cerámica metro',mob:'Sanitario, lavamanos doble, ducha',fu:[[0.2,5.1,0.45,0.6,'sanitario'],[0.9,5.1,1.1,0.5,'lavamanos'],[2.05,5.1,0.9,0.9,'ducha']]},
 {id:'hall2',n:'Hall',sn:'Hall',t:'circ',x:3,y:5,w:2,h:2,g:'c2',p:'por',m:'Pintura blanca',mob:'Distribuye a las habitaciones'},
 {id:'bano2',n:'Baño 2',sn:'Baño 2',t:'bano',x:5,y:5,w:3,h:2.5,p:'cer',m:'Cerámica a 1.8 m',mob:'Sanitario, lavamanos, ducha',fu:[[7,5.1,0.95,1,'ducha'],[5.2,6.8,0.45,0.6,'sanitario'],[6,6.95,0.5,0.45,'lavamanos']]},
-{id:'habP',n:'Habitación principal',sn:'Hab. ppal.',t:'privado',x:0,y:7,w:5,h:5,p:'lam',m:'Cabecero en madera listonada hasta el techo',mob:'Cama king, vestier abierto en negro mate, salida a la terraza',fu:[[1.6,9.9,1.9,2,'cama'],[0.1,7.1,0.6,2.6,'vestier']]},
+{id:'habP',n:'Habitación principal',sn:'Hab. ppal.',t:'privado',x:0,y:7,w:5,h:5,p:'lam',m:'Cabecero en madera listonada hasta el techo',mob:'Cama king, vestier abierto en negro mate, salida a la terraza y acceso al baño principal',fu:[[1.6,9.9,1.9,2,'cama'],[0.1,7.1,0.6,2.6,'vestier']]},
 {id:'terraza',n:'Terraza',sn:'Terraza',t:'ext',x:5,y:7.5,w:3,h:4.5,p:'dek',m:'Baranda en vidrio templado',mob:'Dos sillas exteriores, mesa, materas grandes',fu:[[5.9,9,0.7,0.7,'silla'],[7,9,0.7,0.7,'silla'],[6.4,10.1,0.8,0.8,'mesaExt']]}]},
 {n:3,rooms:[
 {id:'gym',n:'Gimnasio',sn:'Gimnasio',t:'social',x:0,y:0,w:3,h:7,p:'cau',m:'Muro completo en espejo, ventanal al frente',mob:'Rack de sentadillas, banco, caminadora, bicicleta, mancuernas',fu:[[0.3,0.4,1.2,1.4,'rackGym'],[1.9,0.8,0.45,1.2,'banco'],[0.3,3.2,0.8,1.9,'caminadora'],[1.7,3.4,0.6,1.3,'bicicleta'],[2.5,1.4,0.4,1.8,'mancuernas']]},
@@ -77,7 +77,7 @@ export const OP = [
 {f:1,k:'slide',d:'Puerta corrediza comedor-BBQ',w:2.4,h:2.2,n:1,wall:'int',s:0,at:[{f:1,x:4.5,y:9,o:'h'}]},
 {f:1,k:'door',d:'Puertas interiores',w:0.8,h:2.1,n:12,wall:'int',s:0,at:[
   {f:1,x:3,y:0.1,o:'v'},{f:1,x:1.5,y:9.5,o:'v'},{f:1,x:1.5,y:10.5,o:'v'},{f:1,x:1.9,y:9,o:'h'},
-  {f:2,x:3,y:0.1,o:'v'},{f:2,x:5,y:0.1,o:'v'},{f:2,x:3,y:6.1,o:'v'},{f:2,x:5,y:5.6,o:'v'},{f:2,x:3.6,y:7,o:'h'},
+  {f:2,x:3,y:0.1,o:'v'},{f:2,x:5,y:0.1,o:'v'},{f:2,x:1,y:7,o:'h'},{f:2,x:5,y:5.6,o:'v'},{f:2,x:3.6,y:7,o:'h'},
   {f:3,x:3,y:5.6,o:'v'},{f:3,x:5,y:5.6,o:'v'},{f:3,x:3,y:8.1,o:'v'}]}];
 
 /*

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { F, OP, ESCALERA } from '../src/data/casa.js';
 import { crearModelo } from '../src/calc/modelo.js';
-import { ubicaciones } from '../src/calc/geometria3d.js';
+import { ubicaciones, espacioEn } from '../src/calc/geometria3d.js';
 
 const M = crearModelo();
 const sala = id => M.ROOMS.find(r => r.id === id);
@@ -53,4 +53,14 @@ describe('medianeras ciegas', () => {
     const it2 = M.ITEMS.find(i => i.id === 'xtr');
     expect(it2).toMatchObject({ cap: 'ins', q: 2 });
   });
+});
+
+describe('baño principal', () => {
+  // Espacios a cada lado de cada puerta del piso 2.
+  const puertas = ubicaciones(OP).filter(u => u.f === 2 && u.k === 'door').map(u => {
+    const m = (u.a + u.b) / 2, en = d => u.o === 'h' ? espacioEn(F, 2, m, u.c + d) : espacioEn(F, 2, u.c + d, m);
+    return [en(-0.3)?.id, en(0.3)?.id].sort().join('|');
+  });
+  it('se entra desde la habitación principal', () => expect(puertas).toContain('banoP|habP'));
+  it('no tiene puerta al hall', () => expect(puertas).not.toContain('banoP|hall2'));
 });

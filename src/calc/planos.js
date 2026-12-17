@@ -55,7 +55,7 @@ function tipoCorte(c) {
 /**
  * Corte longitudinal (a lo largo de y) por el plano x.
  * @returns {{x:number, piezas:{y0:number,y1:number,z0:number,z1:number,tipo:string}[],
- *   espacios:{n:number,nombre:string,y0:number,y1:number}[], niveles:number[], alto:number}}
+ *   espacios:{n:number,nombre:string,y0:number,y1:number,escalera:boolean}[], niveles:number[], alto:number}}
  */
 export function corteLongitudinal(M, x = CORTE_AA.x) {
   const { cajas } = construirCasa(M);
@@ -64,7 +64,7 @@ export function corteLongitudinal(M, x = CORTE_AA.x) {
     .map(c => ({ y0: c.y0, y1: c.y1, z0: c.z0, z1: c.z1, tipo: tipoCorte(c) }));
   const espacios = M.F.flatMap(f => f.rooms
     .filter(r => r.x < x && r.x + r.w > x)
-    .map(r => ({ n: f.n, nombre: r.sn, y0: r.y, y1: r.y + r.h })));
+    .map(r => ({ n: f.n, nombre: r.sn, y0: r.y, y1: r.y + r.h, escalera: !!r.st })));
   const niveles = M.F.map(f => (f.n - 1) * FH).concat(M.F.length * FH);
   const alto = Math.max(...piezas.map(p => p.z1));
   return { x, piezas, espacios, niveles, alto };

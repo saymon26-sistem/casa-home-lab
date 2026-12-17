@@ -1,5 +1,5 @@
 /* Corte longitudinal A-A' en SVG: sale de cortar las cajas del 3D (ver src/calc/planos.js). */
-import { FH, SLAB } from '../data/casa.js';
+import { FH, SLAB, ESCALERA } from '../data/casa.js';
 import { corteLongitudinal } from '../calc/planos.js';
 import { $, fmt } from './formato.js';
 import { botonesExportar } from './exportar.js';
@@ -23,7 +23,9 @@ export function initCorte(M) {
   // Espacios cortados, con su color de fondo y nombre.
   for (const e of C.espacios) {
     const z = (e.n - 1) * FH;
-    s += `<text x="${(e.y0 + e.y1) / 2}" y="${-(z + 1.25)}" font-size=".3" font-weight="700" text-anchor="middle" fill="var(--ink)">${e.nombre}</text>`;
+    // En la caja de escalera el nombre va sobre el descanso del frente, no sobre los peldaños.
+    const yt = e.escalera ? (e.y0 + ESCALERA.y0) / 2 : (e.y0 + e.y1) / 2;
+    s += `<text x="${yt}" y="${-(z + 1.25)}" font-size=".3" font-weight="700" text-anchor="middle" fill="var(--ink)">${e.nombre}</text>`;
   }
   // Piezas cortadas: losas, muros, peldaños, vidrios y carpintería.
   for (const p of [...C.piezas].sort((a, b) => (a.tipo === 'vidrio') - (b.tipo === 'vidrio'))) {

@@ -73,7 +73,9 @@ if(curF===3)s+=`<rect x="5" y="7.5" width="3" height="4.5" fill="none" stroke="v
 for(const r of fl.rooms){
 let st='';if(r.st){const ph=(E.y1-E.y0)/E.peldanos;for(let k=0;k<=E.peldanos;k++){const y=E.y0+k*ph;st+=`<line x1="${E.x0}" y1="${y}" x2="${E.xm}" y2="${y}" stroke="var(--muted)" stroke-width=".02"/>`}st+=`<line x1="${E.xm}" y1="${E.y0}" x2="${E.xm}" y2="${E.y1}" stroke="var(--ink)" stroke-width=".03"/>`;st+=`<text x="${(E.x0+E.xm)/2}" y="${E.y0-0.25}" ${leer((E.x0+E.xm)/2)} font-size=".24" text-anchor="middle" fill="var(--muted)">${r.st===2?'llega':'sube'}</text>`}
 const fu=(r.fu||[]).map(a=>`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx=".05" fill="var(--panel)" fill-opacity=".55" stroke="var(--muted)" stroke-width=".025"/>`).join('');
-const cx=r.st?(E.xm+E.x1)/2:r.x+r.w/2,cy=r.y+r.h/2+(r.st?0.4:0);const small=r.w<2;
+const small=r.w<2;let cx=r.st?(E.xm+E.x1)/2:r.x+r.w/2;const cy=r.y+r.h/2+(r.st?0.4:0);
+// Si el nombre queda sobre la línea A-A', se corre al lado del espacio con más sitio.
+{const X=CORTE_AA.x,m=small?0.35:0.5;if(Math.abs(cx-X)<m){const lado=(r.x+r.w-X)>=(X-r.x)?1:-1;cx=X+lado*(m+0.1)}}
 s+=`<g class="room${r.id===curR?' sel':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(r.n)}, ${fmt(area(r),1)} m²"><rect class="f" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${tcol(r.t)}" stroke="none"/>${st}${fu}
 <text x="${cx}" y="${cy-(small?0:0.05)}" ${leer(cx)} font-size="${small?0.24:0.34}" font-weight="700" text-anchor="middle" fill="var(--ink)" stroke="${tcol(r.t)}" stroke-width=".1" paint-order="stroke">${esc(r.sn)}</text>${small?'':`<text x="${cx}" y="${cy+0.36}" ${leer(cx)} font-size=".26" text-anchor="middle" fill="var(--muted)" stroke="${tcol(r.t)}" stroke-width=".08" paint-order="stroke">${fmt(area(r),1)} m²</text>`}</g>`}
 for(const w of WALLS[curF]){const sw=w.k==='ext'?0.2:w.k==='int'?0.1:0.12;s+=`<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="${w.k==='par'?'var(--muted)':'var(--ink)'}" stroke-width="${sw}" stroke-linecap="square"${w.k==='par'?' stroke-dasharray=".2 .12"':''} pointer-events="none"/>`}
