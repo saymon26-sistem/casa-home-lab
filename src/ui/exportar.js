@@ -2,8 +2,8 @@
  * Exporta un plano (SVG del DOM) a un archivo SVG o PNG con rótulo: nombre, escala 1:50, autor y fecha.
  * Todo se hace en el navegador, sin internet. Los colores salen siempre en versión clara (papel).
  */
-const AUTOR = 'Simon Hurtado';
-const PROYECTO = 'Casa Home Lab · lote 8 × 12 m';
+export const AUTOR = 'Simon Hurtado';
+export const PROYECTO = 'Casa Home Lab · lote 8 × 12 m';
 const ESCALA = 50;            // 1:50 → 1 m del plano = 20 mm en el papel
 const MM_POR_M = 1000 / ESCALA;
 const DPI_PNG = 200;

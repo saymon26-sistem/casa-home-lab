@@ -12,6 +12,7 @@ import { initPresentacion } from './ui/presentacion.js';
 import { initVista3D } from './ui/vista3d.js';
 import { initCantidades } from './ui/cantidades.js';
 import { initPresupuesto } from './ui/presupuesto.js';
+import { initExportarPresupuesto } from './ui/exportarPresupuesto.js';
 import { initSupuestos } from './ui/supuestos.js';
 
 const M = crearModelo();
@@ -25,5 +26,6 @@ initCorte(M);
 initVista3D(M);
 initCantidades(M);
 initPresupuesto(M);
+initExportarPresupuesto(M);
 initSupuestos();
 initPresentacion();

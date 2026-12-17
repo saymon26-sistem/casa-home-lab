@@ -14,7 +14,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;
 /* Sin tabular-nums: en Schibsted Grotesk también ensancha la coma y el punto ("17 , 50"). */
 pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media screen and (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 
 .top{background:var(--ink);color:var(--bg)}.top .wrap{padding-top:28px;padding-bottom:22px}
 .top h1{font-size:clamp(34px,6vw,52px)}.top p{margin:6px 0 0;opacity:.8}
@@ -67,3 +67,24 @@ body.presentando header.top.activa{min-height:100vh;display:flex;align-items:cen
 /* Fase 4: escenarios de acabados */
 .field.esc-sel{grid-template-columns:auto 150px;margin:0}
 #escTable tr.sel td{background:var(--social)}
+/* Fase 4: PDF del presupuesto (impresión del navegador) */
+.print-cover{display:none}.pv{display:none}
+@media print{
+:root{color-scheme:light}
+@page{size:letter;margin:14mm}
+body.imp-pres{background:#fff}
+body.imp-pres>:not(main):not(#printCover),body.imp-pres main>section:not(#presupuesto){display:none!important}
+body.imp-pres #printCover{display:flex;flex-direction:column;justify-content:center;min-height:240mm;break-after:page;padding:0 10mm}
+body.imp-pres #printCover h1{font-size:34px;margin:6px 0 28px}
+body.imp-pres #printCover .pc-k{color:var(--brick);font-weight:700;margin:0;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+body.imp-pres #printCover dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;font-size:16px;margin:0}
+body.imp-pres #printCover dt{color:var(--muted)}body.imp-pres #printCover dd{margin:0;font-weight:700}
+body.imp-pres #printCover .pc-n{margin-top:40px;color:var(--muted);font-size:12px}
+body.imp-pres #presupuesto{border:0;padding:0}
+body.imp-pres #presupuesto button,body.imp-pres #presupuesto select,body.imp-pres #copyMsg,body.imp-pres #range,body.imp-pres #range+.note{display:none!important}
+body.imp-pres .panel{border:0;padding:8px 0;break-inside:auto}
+body.imp-pres #presupuesto input{display:none}body.imp-pres .pv{display:inline}
+body.imp-pres tr,body.imp-pres .bars>div{break-inside:avoid}
+body.imp-pres h3{break-after:avoid}
+}
+@media print{body.imp-pres table{font-size:11px}body.imp-pres th,body.imp-pres td{padding:4px 6px}body.imp-pres .scroll{overflow:visible}}

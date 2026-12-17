@@ -17,7 +17,8 @@ const C=compararEscenarios(M,prices,mo,ind),base=C.find(c=>c.id==='medio');
 $('escTable').innerHTML='<thead><tr><th>Escenario</th><th class="n">Pisos y enchapes</th><th class="n">Carpintería</th><th class="n">Aparatos</th><th class="n">Costo total</th><th class="n">Costo por m²</th><th class="n">Frente al medio</th></tr></thead><tbody>'+
 C.map(c=>{const d=c.total-base.total;return `<tr${c.id===e.id?' class="sel"':''}><td>${c.n}${c.id===e.id?' <b>(activo)</b>':''}</td><td class="n">${mill(c.pis)}</td><td class="n">${mill(c.car)}</td><td class="n">${mill(c.apa)}</td><td class="n"><b>${mill(c.total)}</b></td><td class="n">${cop(c.m2)}</td><td class="n">${d?(d>0?'+':'−')+mill(Math.abs(d))+` (${d>0?'+':'−'}${fmt(Math.abs(d)/base.total*100,1)} %)`:'—'}</td></tr>`}).join('')+'</tbody>';
 $('escNota').textContent=editado()?'Cambiaste a mano precios de pisos, carpintería o aparatos: el detalle usa tus precios, pero la tabla compara los precios de cada escenario.':'La tabla usa tus porcentajes de mano de obra e indirectos.'}
-/** Escenario activo, para exportar. */
+/** Estado actual y escenario activo, para exportar. */
+M.estadoPresupuesto=()=>({B:last,mo,ind,prices});
 M.escenarioActivo=()=>escenario(escId).n+(editado()?' (con precios editados)':'');
 const numIn=(id,v,lab,step=1)=>`<input type="number" inputmode="decimal" id="${id}" value="${v}" step="${step}" min="0" aria-label="${esc(lab)}">`;
 function buildBud(){let h=`<thead><tr><th>Ítem</th><th>Unidad</th><th class="n">Cantidad</th><th class="n">Precio unitario</th><th class="n">Subtotal</th><th>Fuente</th></tr></thead><tbody>`;

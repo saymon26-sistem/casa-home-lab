@@ -48,6 +48,7 @@ referencia/           index.html original (la paridad se prueba contra él)
 - **Cantidades**: concreto, acero, muros, morteros, pinturas y pisos, cada uno con la fórmula de donde sale.
 - **Presupuesto**: precios editables (se guardan en el navegador), mano de obra por capítulo y AIU.
 - **Escenarios de acabados**: básico, medio y premium. El selector del presupuesto cambia los precios de pisos, carpintería y aparatos; la tabla compara el costo de esos capítulos, el total y el costo por m² de los tres (básico ≈ $406.9 M, medio ≈ $450.5 M, premium ≈ $566.5 M con los valores por defecto). Los precios de básico y premium son supuestos (`ESCENARIOS` en `src/data/precios.js`).
+- **Exportar el presupuesto**: «Descargar Excel» genera `presupuesto-casa-home-lab.xlsx` con SheetJS (empaquetado, funciona sin internet) con las hojas Portada, Presupuesto, Resumen y Escenarios. «Exportar PDF» abre la impresión del navegador con una hoja de estilos propia: portada (proyecto, autor, fecha y escenario) y luego el presupuesto; en el diálogo se escoge «Guardar como PDF».
 - **Financiación**: cuota fija mensual con tasa efectiva anual, cuota inicial y plazo editables.
 
 ## Supuestos del modelo 3D

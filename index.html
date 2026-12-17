@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Software de presentación de una casa de tres pisos en un lote de 8 por 12 metros: plantas amobladas interactivas, fachada frontal y una vista 3D que se gira con el mouse. Calcula cantidades de materiales de obra y un presupuesto por capítulos en pesos colombianos con AIU, y simula la cuota de un crédito hipotecario. Parecido a un visor de planos y a una hoja de presupuesto de obra.">
 </head>
 <body>
+<div id="printCover" class="print-cover" aria-hidden="true"></div>
 
 <header class="top"><div class="wrap">
 <h1>Casa Home Lab</h1>
@@ -115,7 +116,7 @@
 <p class="note" id="escNota"></p>
 </div>
 <div class="panel" style="margin-top:20px">
-<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Detalle por ítem</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyBud">Copiar para Excel</button><button id="resetBud">Restablecer precios</button></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Detalle por ítem</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="xlsBud">Descargar Excel</button><button id="pdfBud">Exportar PDF</button><button id="copyBud">Copiar para Excel</button><button id="resetBud">Restablecer precios</button></div></div>
 <div class="scroll"><table id="budTable" class="stack"></table></div>
 <p class="note" id="copyMsg" role="status"></p>
 </div>
