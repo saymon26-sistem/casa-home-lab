@@ -10,11 +10,14 @@ export const RADIO = 0.2;
 const CUERPO = [0.3, 1.8];          // franja del cuerpo sobre el piso que choca
 const LIMITES = { x0: -4, x1: 12, y0: -5, y1: 16 }; // el lote y su entorno
 
-export function crearRecorrido(colision, esc = escalera()) {
+/**
+ * @param colision cajas fijas · dinamica() devuelve cajas que cambian (p. ej. puertas cerradas)
+ */
+export function crearRecorrido(colision, esc = escalera(), dinamica = null) {
   const choca = (x, y, z) => {
     if (x < LIMITES.x0 || x > LIMITES.x1 || y < LIMITES.y0 || y > LIMITES.y1) return true;
     const za = z + CUERPO[0], zb = z + CUERPO[1];
-    for (const c of colision) {
+    for (const c of dinamica ? [...colision, ...dinamica()] : colision) {
       if (c.z1 <= za || c.z0 >= zb) continue;
       const px = Math.max(c.x0, Math.min(x, c.x1)), py = Math.max(c.y0, Math.min(y, c.y1));
       const dx = x - px, dy = y - py;

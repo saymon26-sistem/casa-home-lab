@@ -14,6 +14,8 @@ import { crearMateriales } from '../three/materiales.js';
 import { mallasCasa } from '../three/escena.js';
 import { crearUltra } from '../three/ultra.js';
 import { construirEntorno } from '../calc/entorno.js';
+import { listaPuertas, direccionHoja, colisionesPuertas, estorba, puertaAlFrente, ALTO_HOJA, GRUESO_HOJA } from '../calc/puertas.js';
+import { crearMinimapa } from './minimapa.js';
 import { fichaEspacioHTML } from './espacio.js';
 import { initVista3DCanvas } from './vista3d-canvas.js';
 import { $, esc, fmt } from './formato.js';
@@ -88,6 +90,14 @@ export function initVista3D(M) {
         luces.add(p);
       }
       m.raiz.add(luces);
+      // Ultra sin corte: hojas de las puertas interiores, que giran sobre su bisagra.
+      if (cal.ultra && !corte) for (const q of puertas) {
+        const pivote = new THREE.Group(), hoja = new THREE.Mesh(geoHoja(q.largo), mats.get('madera'));
+        hoja.castShadow = hoja.receiveShadow = true; hoja.userData.puerta = q;
+        pivote.position.copy(P3(q.bisagra.x, q.bisagra.y, q.z0)); pivote.add(hoja);
+        m.grupos['n' + q.nivel].add(pivote);
+        hojas.push({ q, pivote, hoja });
+      }
       variantes[clave] = { ...m, casa, luces };
     }
     return variantes[clave];
@@ -99,6 +109,10 @@ export function initVista3D(M) {
     if (actual) scene.remove(actual.raiz);
     actual = v; scene.add(v.raiz);
   };
+  // Puertas interiores (Ultra): se abren y cierran con clic o con la tecla E.
+  const puertas = listaPuertas(M), hojas = [];
+  const geoHoja = largo => new THREE.BoxGeometry(largo, ALTO_HOJA, GRUESO_HOJA).translate(largo / 2, ALTO_HOJA / 2, 0);
+  const girarHoja = h => { const d = direccionHoja(h.q); h.pivote.rotation.y = Math.atan2(d.y, d.x); };
   // Entorno (solo Ultra): calle, andenes, árboles y casas vecinas; se arma la primera vez.
   let entorno = null;
   const verEntorno = on => {
@@ -107,7 +121,10 @@ export function initVista3D(M) {
   };
   // En Ultra las casas vecinas también bloquean el paso.
   const colisionCasa = construirCasa(M).colision;
-  const recorridos = { normal: crearRecorrido(colisionCasa), ultra: crearRecorrido([...colisionCasa, ...construirEntorno().colision]) };
+  const recorridos = {
+    normal: crearRecorrido(colisionCasa),
+    ultra: crearRecorrido([...colisionCasa, ...construirEntorno().colision], undefined, () => colisionesPuertas(puertas)),
+  };
   let recorrido = recorridos.normal;
   const PUNTOS = puntosLlegada(M);
 
@@ -137,6 +154,11 @@ export function initVista3D(M) {
     $('ultraOpts').hidden = !cal.ultra;
     if (!cal.ultra) $('vnoche').checked = false;
     recorrido = cal.ultra ? recorridos.ultra : recorridos.normal;
+    // Si el jugador quedó en el vano de una puerta cerrada, se abre para no dejarlo atrapado.
+    if (cal.ultra) for (const q of puertas) if (q.objetivo !== 1 && estorba(q, p)) { q.apertura = 1; q.objetivo = 1; }
+    hojas.forEach(girarHoja);
+    $('walkUltra').hidden = !cal.ultra;
+    $('minimapa').hidden = !(cal.ultra && modo === 'walk' && $('vmapa').checked);
     renderer.shadowMap.enabled = cal.sombras > 0;
     sol.castShadow = cal.sombras > 0;
     if (cal.sombras) { sol.shadow.mapSize.set(cal.sombras, cal.sombras); sol.shadow.map?.dispose(); sol.shadow.map = null; }
@@ -239,6 +261,7 @@ export function initVista3D(M) {
     ayuda(tactil ? 'Joystick para caminar, arrastra para mirar.' : 'Haz clic en la vista para mirar con el mouse.');
     camera.fov = 70; camera.updateProjectionMatrix();
     visibilidad(); ponerEn(PUNTOS.entrada); ultimoEspacio = null;
+    $('minimapa').hidden = !(cal.ultra && $('vmapa').checked);
     cv.focus();
   }
   function salir() {
@@ -246,7 +269,7 @@ export function initVista3D(M) {
     modo = 'orbit'; orbit.enabled = true; viaje = null; teclas.clear(); arrastre = null; joy.x = joy.y = 0; $('joyKnob').style.transform = '';
     stage.classList.remove('walk');
     $('ctlOrbit').hidden = false; $('ctlWalk').hidden = true;
-    ['hudLabel', 'hudCross', 'hudHelp', 'joy'].forEach(id => ($(id).hidden = true));
+    ['hudLabel', 'hudCross', 'hudHelp', 'joy', 'minimapa'].forEach(id => ($(id).hidden = true));
     cerrarPanel();
     camera.fov = 45; camera.updateProjectionMatrix();
     if (guardado) { camera.position.copy(guardado.pos); orbit.target.copy(guardado.target); orbit.update(); }
@@ -289,11 +312,50 @@ export function initVista3D(M) {
   const finArrastre = e => {
     if (!arrastre || e.pointerId !== arrastre.id) return;
     const fueClic = !arrastre.movio; arrastre = null;
-    if (fueClic) { if (tactil) fichaActual(); else bloquear(); }
+    if (fueClic) {
+      if (puertaEn(e.clientX, e.clientY)) return;
+      if (tactil) fichaActual(); else bloquear();
+    }
   };
   cv.addEventListener('pointerup', finArrastre);
   cv.addEventListener('pointercancel', () => (arrastre = null));
-  cv.addEventListener('mousedown', e => { if (modo === 'walk' && pl.isLocked && e.button === 0) { fichaActual(); pl.unlock(); } });
+  cv.addEventListener('mousedown', e => {
+    if (modo !== 'walk' || !pl.isLocked || e.button !== 0) return;
+    if (puertaEn()) return; // con el mouse bloqueado se apunta con la mira del centro
+    fichaActual(); pl.unlock();
+  });
+
+  // --- Puertas: clic sobre la hoja (o frente al vano) y tecla E ---
+  const dirMirada = () => { camera.getWorldDirection(fwd); const l = Math.hypot(fwd.x, fwd.z) || 1; return { x: fwd.x / l, y: -fwd.z / l }; };
+  /** Abre o cierra la puerta apuntada (pantalla x, y; sin argumentos, el centro). Devuelve si hubo puerta. */
+  function puertaEn(px, py) {
+    if (!cal.ultra || modo !== 'walk') return false;
+    if (px === undefined) ptr.set(0, 0);
+    else { const r = cv.getBoundingClientRect(); ptr.set(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1); }
+    ray.setFromCamera(ptr, camera);
+    const visibles = hojas.filter(h => h.pivote.parent?.visible && h.pivote.parent.parent === actual.raiz).map(h => h.hoja);
+    const hit = ray.intersectObjects(visibles, false)[0];
+    const q = hit && hit.distance < 2.6 ? hit.object.userData.puerta : puertaAlFrente(puertas, p, dirMirada(), 1.3);
+    if (!q) return false;
+    alternarPuerta(q);
+    return true;
+  }
+  function alternarPuerta(q) {
+    if ((q.objetivo ?? 0) === 1) {
+      if (estorba(q, p)) { ayuda('Sal del paso de la puerta para cerrarla.'); setTimeout(() => ayuda(''), 1800); return; }
+      q.objetivo = 0;
+    } else q.objetivo = 1;
+  }
+  function animarPuertas(dt) {
+    let movio = false;
+    for (const q of puertas) {
+      const obj = q.objetivo ?? 0;
+      if (q.apertura === obj) continue;
+      q.apertura = obj > q.apertura ? Math.min(obj, q.apertura + dt * 2.5) : Math.max(obj, q.apertura - dt * 2.5);
+      movio = true;
+    }
+    if (movio) { hojas.forEach(girarHoja); renderer.shadowMap.needsUpdate = true; }
+  }
   $('hudLabel').addEventListener('click', fichaActual);
   function fichaActual() { const r = espacioJugador(M.F, p); if (r) abrirPanel(M.ROOMS.find(x => x.id === r.id), true); }
 
@@ -301,6 +363,7 @@ export function initVista3D(M) {
   const CODIGOS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
   addEventListener('keydown', e => {
     if (modo !== 'walk' || (!pl.isLocked && !stage.contains(document.activeElement))) return;
+    if (e.code === 'KeyE' && !e.repeat) { const q = cal.ultra && puertaAlFrente(puertas, p, dirMirada(), 1.6); if (q) alternarPuerta(q); return; }
     const k = CODIGOS[e.code]; if (!k) return;
     teclas.add(k);
     if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -321,6 +384,9 @@ export function initVista3D(M) {
   }
 
   const fwd = new THREE.Vector3(), der = new THREE.Vector3();
+  const bob = { fase: 0, amp: 0 };
+  const minimapa = crearMinimapa($('minimapa'), M);
+  $('vmapa').addEventListener('change', () => { $('minimapa').hidden = !(cal.ultra && modo === 'walk' && $('vmapa').checked); });
   function pasoRecorrido(dt) {
     if (viaje) {
       viaje.t = Math.min(1, viaje.t + dt / viaje.dur);
@@ -339,11 +405,25 @@ export function initVista3D(M) {
         camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
         der.crossVectors(fwd, camera.up).normalize();
         const mx = (fwd.x * ay + der.x * ax) * v * dt, mz = (fwd.z * ay + der.z * ax) * v * dt;
+        const antes = p;
         p = recorrido.mover(p, mx, -mz); // Three (x, −z) = planta (x, y)
+        bob.fase += Math.hypot(p.x - antes.x, p.y - antes.y) * (Math.PI * 2 / 1.4); // un paso cada 0.7 m
       }
+      // Balanceo de la cabeza (Ultra, desactivable): sube y baja con cada paso y se apaga al detenerse.
+      const quiere = cal.ultra && $('vbob').checked && l > 0.05 ? 1 : 0;
+      bob.amp += (quiere - bob.amp) * (1 - Math.exp(-dt * 8));
       // La cámara sigue la altura del piso con suavidad (escalera).
       ojoY += (p.z + ALTURA_OJOS - ojoY) * (1 - Math.exp(-dt * 10));
       camera.position.copy(P3(p.x, p.y, ojoY));
+      if (bob.amp > 0.001) {
+        camera.position.y += Math.abs(Math.sin(bob.fase)) * 0.045 * bob.amp - 0.02 * bob.amp;
+        camera.getWorldDirection(fwd); der.crossVectors(fwd, camera.up).normalize();
+        camera.position.addScaledVector(der, Math.sin(bob.fase) * 0.018 * bob.amp);
+      }
+    }
+    if (cal.ultra) {
+      animarPuertas(dt);
+      if (!$('minimapa').hidden) minimapa.dibujar(p, dirMirada(), recorrido.nivel(p.z), puertas);
     }
     const r = espacioJugador(M.F, p);
     const clave = r ? r.id : '';
@@ -398,5 +478,5 @@ export function initVista3D(M) {
   // Para depurar y medir desde la consola: solo con ?debug en la dirección.
   let depurar = new URLSearchParams(location.search).has('debug');
   try { depurar ||= localStorage.getItem('debug3d') === '1'; } catch (e) { /* sin almacenamiento */ }
-  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu }), dibujar, ultra, sol, hemi, orbit, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
+  if (depurar) window.__vista3d = { renderer, scene, camera, entrar, salir, irAPiso, estado: () => ({ modo, p: { ...p }, cal, gpu, puertas }), alternarPuerta, paso: dt => pasoRecorrido(dt), dibujar, ultra, sol, hemi, orbit, mover: (dx, dy) => (p = recorrido.mover(p, dx, dy)) };
 }
